@@ -214,7 +214,11 @@ public class SpatialGUIRenderer {
         if (event.getScreen() == hookedScreen) {
             event.setCanceled(true);
             SpatialGUIRenderer.skipWindowOverride = false;
-            screenExtractor.extractIsolatedScreen(hookedScreen, event.getPartialTick(), worldScreen.getQuadBasis(), worldScreen.getCylinderBasis(), screenTexture);
+            //? if >=26.4 {
+            /^screenExtractor.extractIsolatedScreen(hookedScreen, event.getGuiGraphics().partialTicks(), worldScreen.getQuadBasis(), worldScreen.getCylinderBasis(), screenTexture);
+            ^///?} else {
+             screenExtractor.extractIsolatedScreen(hookedScreen, event.getPartialTick(), worldScreen.getQuadBasis(), worldScreen.getCylinderBasis(), screenTexture);
+            //?}
             SpatialGUIRenderer.skipWindowOverride = true;
         }
     }

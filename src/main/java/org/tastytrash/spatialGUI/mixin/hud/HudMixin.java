@@ -14,6 +14,7 @@ import org.tastytrash.spatialGUI.render.SpatialGUIRenderer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 //? if >1.20.1 {
 import net.minecraft.client.DeltaTracker;
+
 //?}
 
 //? if >=26.2 {
@@ -116,7 +117,11 @@ public abstract class HudMixin {
     //? if (neoforge && (1.21.11 || >=26.1.2)) || 1.21.1 {
     /*//? if >=26.1.2 {
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
+    //? if >=26.4 {
+    /^private void spatialGUI$hideHud(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+    ^///?} else {
     private void spatialGUI$hideHud(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    //?}
     //?} else {
     /^@Inject(method = "render", at = @At("HEAD"), cancellable = true)
     private void spatialGUI$hideHud(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
@@ -134,7 +139,11 @@ public abstract class HudMixin {
             /^SpatialGUIRenderer.skipWindowOverride = false;
              ^///?}
             spatialGUI$drawVignette(graphics);
+            //? if >=26.4 {
+            /^spatialGUI$drawCrosshair(graphics);
+            ^///?} else {
             spatialGUI$drawCrosshair(graphics, deltaTracker);
+            //?}
             SpatialGUIRenderer.skipWindowOverride = false;
             ci.cancel();
         }

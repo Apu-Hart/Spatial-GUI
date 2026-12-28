@@ -27,26 +27,27 @@ public class SpatialGUICompatMixinPlugin implements IMixinConfigPlugin {
     }
 
     private static final Map<String, String> OPTIONAL_MIXINS = Map.ofEntries(
-            Map.entry("compat.controlify.ControlifyVirtualMouseHandlerMixin", "controlify"),
-            Map.entry("compat.controlify.ControlifyVirtualMouseStateMixin", "controlify"),
+            Map.entry("compat.BetterThirdPersonMixin", "betterthirdperson"),
+            Map.entry("compat.CreateStockKeeperMixin", "create"),
+            Map.entry("compat.DynamicCrosshairMixin", "dynamiccrosshair"),
+            Map.entry("compat.JourneyMapMixin", "journeymap"),
+            Map.entry("compat.LeawindsTPCrosshairMixin", "leawind_third_person"),
+            Map.entry("compat.OwoBlurMixin", "owo"),
+            Map.entry("compat.PolytoneMixin", "polytone"),
+            Map.entry("compat.ShatterLibParticleMixin", "shatterlib"),
+            Map.entry("compat.ShoulderSurfingCrosshairMixin", "shouldersurfing"),
+            Map.entry("compat.SmoothF5Mixin", "smooth_f5"),
+            Map.entry("compat.SophisticatedCoreMixin", "sophisticatedcore"),
+            Map.entry("compat.StorageDrawersMixin", "storagedrawers"),
+            Map.entry("compat.WatutMixin", "watut"),
+            Map.entry("compat.XaeroMapFrameMixin", "xaeroworldmap"),
+            Map.entry("compat.XaeroMapProcessorMixin", "xaeroworldmap"),
+            Map.entry("compat.XaeroMinimapWaypointMixin", "xaerominimap"),
             Map.entry("compat.controlify.ControlifyCursorRenderMixin", "controlify"),
             Map.entry("compat.controlify.ControlifyGuideMixin", "controlify"),
             Map.entry("compat.controlify.ControlifyNeoForgeMixin", "controlify"),
-            Map.entry("compat.OwoBlurMixin", "owo"),
-            Map.entry("compat.PolytoneMixin", "polytone"),
-            Map.entry("compat.SophisticatedCoreMixin", "sophisticatedcore"),
-            Map.entry("compat.CreateStockKeeperMixin", "create"),
-            Map.entry("compat.StorageDrawersMixin", "storagedrawers"),
-            Map.entry("compat.ShoulderSurfingCrosshairMixin", "shouldersurfing"),
-            Map.entry("compat.WatutMixin", "watut"),
-            Map.entry("compat.LeawindsTPCrosshairMixin", "leawind_third_person"),
-            Map.entry("compat.DynamicCrosshairMixin", "dynamiccrosshair"),
-            Map.entry("compat.JourneyMapMixin", "journeymap"),
-            Map.entry("compat.ShatterLibParticleMixin", "shatterlib"),
-            Map.entry("compat.BetterThirdPersonMixin", "betterthirdperson"),
-            Map.entry("compat.XaeroMapProcessorMixin", "xaeroworldmap"),
-            Map.entry("compat.XaeroMapFrameMixin", "xaeroworldmap"),
-            Map.entry("compat.XaeroMinimapWaypointMixin", "xaerominimap")
+            Map.entry("compat.controlify.ControlifyVirtualMouseHandlerMixin", "controlify"),
+            Map.entry("compat.controlify.ControlifyVirtualMouseStateMixin", "controlify")
     );
 
     @Override
