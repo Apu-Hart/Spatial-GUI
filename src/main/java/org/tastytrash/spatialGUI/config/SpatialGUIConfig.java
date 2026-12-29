@@ -224,18 +224,12 @@ public class SpatialGUIConfig {
     // size
     @SerialEntry
     @AutoGen(category = "appearance", group = "size")
-    @IntSlider(min = 25, max = 100, step = 1
-            //? if >=26.1.2
-            , format = "%d%%"
-    )
+    @IntSlider(min = 25, max = 100, step = 1)
     public int renderScalePercent = 100;
 
     @SerialEntry
     @AutoGen(category = "appearance", group = "size")
-    @DoubleSlider(min = 1.0, max = 3.0, step = 0.05
-            //? if >=26.1.2
-            , format = "%.2f×"
-    )
+    @DoubleSlider(min = 1.0, max = 3.0, step = 0.05, format = "%.2f×")
     public double recipeBookShrinkFactor = 1.5;
 
     // firstPersonHands
@@ -261,18 +255,12 @@ public class SpatialGUIConfig {
 
     @SerialEntry
     @AutoGen(category = "appearance", group = "firstPersonHands")
-    @DoubleSlider(min = 0.25, max = 2.5, step = 0.05
-    //? if >=26.1.2
-            , format = "%.2f×"
-    )
+    @DoubleSlider(min = 0.25, max = 2.5, step = 0.05, format = "%.2f×")
     public double handPokeStrength = 1.0;
 
     @SerialEntry
     @AutoGen(category = "appearance", group = "firstPersonHands")
-    @IntSlider(min = 50, max = 500, step = 10
-    //? if >=26.1.2
-            , format = "%d ms"
-    )
+    @IntSlider(min = 50, max = 500, step = 10)
     public int handPokeDurationMs = 150;
 
     // dropShadow
@@ -291,27 +279,18 @@ public class SpatialGUIConfig {
     @SerialEntry
     @AutoGen(category = "appearance", group = "dropShadow")
     @CustomImage(factory = DropShadowPreview.Factory.class)
-    @DoubleSlider(min = -0.05, max = 0.05, step = 0.001
-    //? if >=26.1.2
-            , format = "%.3f blocks"
-    )
+    @DoubleSlider(min = -0.05, max = 0.05, step = 0.001, format = "%.3f blocks")
     public double dropShadowHorizontalOffset = 0.008;
 
     @SerialEntry
     @AutoGen(category = "appearance", group = "dropShadow")
     @CustomImage(factory = DropShadowPreview.Factory.class)
-    @DoubleSlider(min = -0.05, max = 0.05, step = 0.001
-    //? if >=26.1.2
-            , format = "%.3f blocks"
-    )
+    @DoubleSlider(min = -0.05, max = 0.05, step = 0.001, format = "%.3f blocks")
     public double dropShadowVerticalOffset = -0.012;
 
     @SerialEntry
     @AutoGen(category = "appearance", group = "dropShadow")
-    @DoubleSlider(min = 0.0, max = 0.05, step = 0.001
-    //? if >=26.1.2
-            , format = "%.3f blocks"
-    )
+    @DoubleSlider(min = 0.0, max = 0.05, step = 0.001, format = "%.3f blocks")
     public double dropShadowDepthOffset = 0.002;
 
     // texture
@@ -339,10 +318,7 @@ public class SpatialGUIConfig {
 
     @SerialEntry
     @AutoGen(category = "appearance", group = "lighting")
-    @DoubleSlider(min = 0.0, max = 120.0, step = 1.0
-    //? if >=26.1.2
-            , format = "%.0f"
-    )
+    @DoubleSlider(min = 0.0, max = 120.0, step = 1.0, format = "%.0f")
     public double lightingTintStrength = 50.0;
 
     // ===========
@@ -357,59 +333,38 @@ public class SpatialGUIConfig {
 
     @SerialEntry
     @AutoGen(category = "thirdPerson", group = "screen")
-    @IntSlider(min = -180, max = 180, step = 1
-    //? if >=26.1.2
-            , format = "%d°"
-    )
+    @IntSlider(min = -180, max = 180, step = 1)
     @CustomImage(factory = CurvePreview.Factory.class)
     public int thirdPersonCurvedScreenArcDegrees = 30;
 
     @SerialEntry
     @AutoGen(category = "thirdPerson", group = "screen")
-    @DoubleSlider(min = 0.1, max = 10.0, step = 0.05
-    //? if >=26.1.2
-            , format = "%.2f blocks"
-    )
+    @DoubleSlider(min = 0.1, max = 10.0, step = 0.05, format = "%.2f blocks")
     public double screenDistance = 2.5;
 
     @SerialEntry
     @AutoGen(category = "thirdPerson", group = "screen")
-    @DoubleSlider(min = -5.0, max = 5.0, step = 0.05
-    //? if >=26.1.2
-            , format = "%.2f blocks"
-    )
+    @DoubleSlider(min = -5.0, max = 5.0, step = 0.05, format = "%.2f blocks")
     public double screenSideOffset = -0.6;
 
     @SerialEntry
     @AutoGen(category = "thirdPerson", group = "screen")
-    @DoubleSlider(min = -3.0, max = 3.0, step = 0.05
-    //? if >=26.1.2
-            , format = "%.2f blocks"
-    )
+    @DoubleSlider(min = -3.0, max = 3.0, step = 0.05, format = "%.2f blocks")
     public double screenHeightOffset = -0.4;
 
     @SerialEntry
     @AutoGen(category = "thirdPerson", group = "screen")
-    @DoubleSlider(min = -360.0, max = 360.0, step = 1.0
-    //? if >=26.1.2
-            , format = "%.0f°"
-    )
+    @DoubleSlider(min = -360.0, max = 360.0, step = 1.0, format = "%.0f°")
     public double screenYawOffset = 160.0;
 
     @SerialEntry
     @AutoGen(category = "thirdPerson", group = "screen")
-    @DoubleSlider(min = -90.0, max = 90.0, step = 1.0
-    //? if >=26.1.2
-            , format = "%.0f°"
-    )
+    @DoubleSlider(min = -90.0, max = 90.0, step = 1.0, format = "%.0f°")
     public double screenPitchOffset = 0.0;
 
     @SerialEntry
     @AutoGen(category = "thirdPerson", group = "screen")
-    @DoubleSlider(min = 0.5, max = 10.0, step = 0.05
-    //? if >=26.1.2
-            , format = "%.2f×"
-    )
+    @DoubleSlider(min = 0.5, max = 10.0, step = 0.05, format = "%.2f×")
     public double screenScale = 3.5;
 
     @SerialEntry
@@ -417,59 +372,38 @@ public class SpatialGUIConfig {
 
     @SerialEntry
     @AutoGen(category = "thirdPerson", group = "screen")
-    @DoubleSlider(min = -2.0, max = 2.0, step = 0.05
-    //? if >=26.1.2
-            , format = "%.2f blocks"
-    )
+    @DoubleSlider(min = -2.0, max = 2.0, step = 0.05, format = "%.2f blocks")
     public double elytraFlyingSideOffset = -0.5;
 
     @SerialEntry
     @AutoGen(category = "thirdPerson", group = "screen")
-    @DoubleSlider(min = -2.0, max = 2.0, step = 0.05
-    //? if >=26.1.2
-            , format = "%.2f blocks"
-    )
+    @DoubleSlider(min = -2.0, max = 2.0, step = 0.05, format = "%.2f blocks")
     public double elytraFlyingHeightOffset = -0.4;
 
     // camera 
     @SerialEntry
     @AutoGen(category = "thirdPerson", group = "camera")
-    @DoubleSlider(min = -1.0, max = 6.0, step = 0.05
-    //? if >=26.1.2
-            , format = "%.2f blocks"
-    )
+    @DoubleSlider(min = -1.0, max = 6.0, step = 0.05, format = "%.2f blocks")
     public double cameraDistance = 1.7;
 
     @SerialEntry
     @AutoGen(category = "thirdPerson", group = "camera")
-    @DoubleSlider(min = -4.0, max = 4.0, step = 0.05
-    //? if >=26.1.2
-            , format = "%.2f blocks"
-    )
+    @DoubleSlider(min = -4.0, max = 4.0, step = 0.05, format = "%.2f blocks")
     public double cameraSideOffset = -1.2;
 
     @SerialEntry
     @AutoGen(category = "thirdPerson", group = "camera")
-    @DoubleSlider(min = -1.0, max = 4.0, step = 0.05
-    //? if >=26.1.2
-            , format = "%.2f blocks"
-    )
+    @DoubleSlider(min = -1.0, max = 4.0, step = 0.05, format = "%.2f blocks")
     public double cameraHeightOffset = 1.5;
 
     @SerialEntry
     @AutoGen(category = "thirdPerson", group = "camera")
-    @DoubleSlider(min = -180.0, max = 180.0, step = 1.0
-    //? if >=26.1.2
-            , format = "%.0f°"
-    )
+    @DoubleSlider(min = -180.0, max = 180.0, step = 1.0, format = "%.0f°")
     public double cameraOrbitYaw = 0.0;
 
     @SerialEntry
     @AutoGen(category = "thirdPerson", group = "camera")
-    @DoubleSlider(min = -90.0, max = 90.0, step = 1.0
-    //? if >=26.1.2
-            , format = "%.0f°"
-    )
+    @DoubleSlider(min = -90.0, max = 90.0, step = 1.0, format = "%.0f°")
     public double cameraTargetPitch = 10.0;
 
     @SerialEntry
@@ -505,34 +439,22 @@ public class SpatialGUIConfig {
 
     @SerialEntry
     @AutoGen(category = "thirdPerson", group = "avatar")
-    @DoubleSlider(min = -180.0, max = 180.0, step = 1.0
-    //? if >=26.1.2
-            , format = "%.0f°"
-    )
+    @DoubleSlider(min = -180.0, max = 180.0, step = 1.0, format = "%.0f°")
     public double avatarBaseYawOffset = 30.0;
 
     @SerialEntry
     @AutoGen(category = "thirdPerson", group = "avatar")
-    @DoubleSlider(min = -180.0, max = 180.0, step = 1.0
-    //? if >=26.1.2
-            , format = "%.0f°"
-    )
+    @DoubleSlider(min = -180.0, max = 180.0, step = 1.0, format = "%.0f°")
     public double avatarBodyRotationOffset = 20.0;
 
     @SerialEntry
     @AutoGen(category = "thirdPerson", group = "avatar")
-    @IntSlider(min = 0, max = 90, step = 1
-    //? if >=26.1.2
-            , format = "%d°"
-    )
+    @IntSlider(min = 0, max = 90, step = 1)
     public int avatarMaxYawOffset = 40;
 
     @SerialEntry
     @AutoGen(category = "thirdPerson", group = "avatar")
-    @IntSlider(min = 0, max = 90, step = 1
-    //? if >=26.1.2
-            , format = "%d°"
-    )
+    @IntSlider(min = 0, max = 90, step = 1)
     public int avatarMaxPitchOffset = 25;
 
     @SerialEntry
@@ -543,18 +465,12 @@ public class SpatialGUIConfig {
     // transition 
     @SerialEntry
     @AutoGen(category = "thirdPerson", group = "transition")
-    @IntSlider(min = 1, max = 5000, step = 10
-    //? if >=26.1.2
-            , format = "%d ms"
-    )
+    @IntSlider(min = 1, max = 5000, step = 10)
     public int transitionDurationMs = 300;
 
     @SerialEntry
     @AutoGen(category = "thirdPerson", group = "transition")
-    @IntSlider(min = 0, max = 100, step = 1
-    //? if >=26.1.2
-            , format = "%d%%"
-    )
+    @IntSlider(min = 0, max = 100, step = 1)
     public int transitionSkipPercentage = 15;
 
     // controls
@@ -581,59 +497,38 @@ public class SpatialGUIConfig {
 
     @SerialEntry
     @AutoGen(category = "firstPerson", group = "screen")
-    @IntSlider(min = -180, max = 180, step = 1
-    //? if >=26.1.2
-            , format = "%d°"
-    )
+    @IntSlider(min = -180, max = 180, step = 1)
     @CustomImage(factory = CurvePreview.Factory.class)
     public int curvedScreenArcDegrees = 30;
 
     @SerialEntry
     @AutoGen(category = "firstPerson", group = "screen")
-    @DoubleSlider(min = 0.1, max = 10.0, step = 0.05
-    //? if >=26.1.2
-            , format = "%.2f blocks"
-    )
+    @DoubleSlider(min = 0.1, max = 10.0, step = 0.05, format = "%.2f blocks")
     public double firstPersonScreenDistance = 1.5;
 
     @SerialEntry
     @AutoGen(category = "firstPerson", group = "screen")
-    @DoubleSlider(min = -3.0, max = 3.0, step = 0.05
-    //? if >=26.1.2
-            , format = "%.2f blocks"
-    )
+    @DoubleSlider(min = -3.0, max = 3.0, step = 0.05, format = "%.2f blocks")
     public double firstPersonScreenSideOffset = 0.0;
 
     @SerialEntry
     @AutoGen(category = "firstPerson", group = "screen")
-    @DoubleSlider(min = -3.0, max = 3.0, step = 0.05
-    //? if >=26.1.2
-            , format = "%.2f blocks"
-    )
+    @DoubleSlider(min = -3.0, max = 3.0, step = 0.05, format = "%.2f blocks")
     public double firstPersonScreenHeightOffset = 0.0;
 
     @SerialEntry
     @AutoGen(category = "firstPerson", group = "screen")
-    @DoubleSlider(min = -360.0, max = 360.0, step = 1.0
-    //? if >=26.1.2
-            , format = "%.0f°"
-    )
+    @DoubleSlider(min = -360.0, max = 360.0, step = 1.0, format = "%.0f°")
     public double firstPersonScreenYawOffset = 180.0;
 
     @SerialEntry
     @AutoGen(category = "firstPerson", group = "screen")
-    @DoubleSlider(min = -90.0, max = 90.0, step = 1.0
-    //? if >=26.1.2
-            , format = "%.0f°"
-    )
+    @DoubleSlider(min = -90.0, max = 90.0, step = 1.0, format = "%.0f°")
     public double firstPersonScreenPitchOffset = 0.0;
 
     @SerialEntry
     @AutoGen(category = "firstPerson", group = "screen")
-    @DoubleSlider(min = 0.5, max = 10.0, step = 0.05
-    //? if >=26.1.2
-            , format = "%.2f×"
-    )
+    @DoubleSlider(min = 0.5, max = 10.0, step = 0.05, format = "%.2f×")
     public double firstPersonScreenScale = 1.8;
 
     // camera 
@@ -650,10 +545,7 @@ public class SpatialGUIConfig {
     // controls
     @SerialEntry
     @AutoGen(category = "firstPerson", group = "controls")
-    @IntSlider(min = 0, max = 90, step = 1
-            //? if >=26.1.2
-            , format = "%d°"
-    )
+    @IntSlider(min = 0, max = 90, step = 1)
     public int firstPersonPitchClamp = 40;
 
     @SerialEntry
@@ -685,10 +577,7 @@ public class SpatialGUIConfig {
     @SerialEntry
     @AutoGen(category = "animations", group = "fade")
     @CustomImage(factory = AnimationPreview.Factory.class)
-    @IntSlider(min = 0, max = 1000, step = 10
-    //? if >=26.1.2
-            , format = "%d ms"
-    )
+    @IntSlider(min = 0, max = 1000, step = 10)
     public int fadeDurationMs = 150;
 
     // scale 
@@ -701,19 +590,13 @@ public class SpatialGUIConfig {
     @SerialEntry
     @AutoGen(category = "animations", group = "scale")
     @CustomImage(factory = AnimationPreview.Factory.class)
-    @IntSlider(min = 50, max = 1000, step = 10
-    //? if >=26.1.2
-            , format = "%d ms"
-    )
+    @IntSlider(min = 50, max = 1000, step = 10)
     public int openAnimationDurationMs = 300;
 
     @SerialEntry
     @AutoGen(category = "animations", group = "scale")
     @CustomImage(factory = AnimationPreview.Factory.class)
-    @IntSlider(min = 1, max = 100, step = 1
-    //? if >=26.1.2
-            , format = "%d%%"
-    )
+    @IntSlider(min = 1, max = 100, step = 1)
     public int animationStartScalePercent = 75;
 
     @SerialEntry
@@ -758,10 +641,7 @@ public class SpatialGUIConfig {
 
     @SerialEntry
     @AutoGen(category = "fov", group = "override")
-    @IntSlider(min = 50, max = 125, step = 1
-    //? if >=26.1.2
-            , format = "%d%%"
-    )
+    @IntSlider(min = 50, max = 125, step = 1)
     public int targetFovPercent = 100;
 
     @SerialEntry
@@ -783,42 +663,27 @@ public class SpatialGUIConfig {
 
     @SerialEntry
     @AutoGen(category = "fov", group = "autoScale")
-    @DoubleSlider(min = 30.0, max = 110.0, step = 1.0
-    //? if >=26.1.2
-            , format = "%.0f"
-    )
+    @DoubleSlider(min = 30.0, max = 110.0, step = 1.0, format = "%.0f")
     public double autoScaleBaselineFov = 70.0;
 
     @SerialEntry
     @AutoGen(category = "fov", group = "autoScale")
-    @DoubleSlider(min = 0.1, max = 3.0, step = 0.05
-    //? if >=26.1.2
-            , format = "%.2f×"
-    )
+    @DoubleSlider(min = 0.1, max = 3.0, step = 0.05, format = "%.2f×")
     public double autoScaleScreenPower = 1.2;
 
     @SerialEntry
     @AutoGen(category = "fov", group = "autoScale")
-    @DoubleSlider(min = -2.0, max = 2.0, step = 0.05
-    //? if >=26.1.2
-            , format = "%.2f×"
-    )
+    @DoubleSlider(min = -2.0, max = 2.0, step = 0.05, format = "%.2f×")
     public double autoScaleSideOffsetMultiplier = -0.3;
 
     @SerialEntry
     @AutoGen(category = "fov", group = "autoScale")
-    @DoubleSlider(min = 0.1, max = 3.0, step = 0.05
-    //? if >=26.1.2
-            , format = "%.2f×"
-    )
+    @DoubleSlider(min = 0.1, max = 3.0, step = 0.05, format = "%.2f×")
     public double autoScaleDistanceMultiplier = 0.8;
 
     @SerialEntry
     @AutoGen(category = "fov", group = "autoScale")
-    @DoubleSlider(min = 0.1, max = 2.0, step = 0.01
-    //? if >=26.1.2
-            , format = "%.2f×"
-    )
+    @DoubleSlider(min = 0.1, max = 2.0, step = 0.01, format = "%.2f×")
     public double autoScaleThirdPersonScreenMultiplier = 0.82;
 
     // non-config variables

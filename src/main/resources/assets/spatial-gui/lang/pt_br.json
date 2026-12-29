@@ -370,5 +370,18 @@
   "yacl3.spatial-gui.config.preview.title": "§nPreview",
   "yacl3.spatial-gui.config.preview.top-down": "§nTop-down view",
   "yacl3.spatial-gui.config.screen_manager.button": "Open",
-  "yacl3.spatial-gui.config.screen_manager.description": "Open the screen manager to enable or disable Spatial GUI for individual screens."
+  "yacl3.spatial-gui.config.screen_manager.description": "Open the screen manager to enable or disable Spatial GUI for individual screens.",
+  "yacl3.config.spatial-gui:config.renderScalePercent.fmt": "%s%%",
+  "yacl3.config.spatial-gui:config.handPokeDurationMs.fmt": "%s ms",
+  "yacl3.config.spatial-gui:config.thirdPersonCurvedScreenArcDegrees.fmt": "%s°",
+  "yacl3.config.spatial-gui:config.avatarMaxYawOffset.fmt": "%s°",
+  "yacl3.config.spatial-gui:config.avatarMaxPitchOffset.fmt": "%s°",
+  "yacl3.config.spatial-gui:config.transitionDurationMs.fmt": "%s ms",
+  "yacl3.config.spatial-gui:config.transitionSkipPercentage.fmt": "%s%%",
+  "yacl3.config.spatial-gui:config.curvedScreenArcDegrees.fmt": "%s°",
+  "yacl3.config.spatial-gui:config.firstPersonPitchClamp.fmt": "%s°",
+  "yacl3.config.spatial-gui:config.fadeDurationMs.fmt": "%s ms",
+  "yacl3.config.spatial-gui:config.openAnimationDurationMs.fmt": "%s ms",
+  "yacl3.config.spatial-gui:config.animationStartScalePercent.fmt": "%s%%",
+  "yacl3.config.spatial-gui:config.targetFovPercent.fmt": "%s%%"
 }
