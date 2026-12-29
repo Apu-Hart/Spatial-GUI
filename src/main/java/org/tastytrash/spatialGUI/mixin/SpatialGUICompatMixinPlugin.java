@@ -28,6 +28,7 @@ public class SpatialGUICompatMixinPlugin implements IMixinConfigPlugin {
 
     private static final Map<String, String> OPTIONAL_MIXINS = Map.ofEntries(
             Map.entry("compat.BetterThirdPersonMixin", "betterthirdperson"),
+            Map.entry("compat.BlurMixin", "blur"),
             Map.entry("compat.CreateStockKeeperMixin", "create"),
             Map.entry("compat.DynamicCrosshairMixin", "dynamiccrosshair"),
             Map.entry("compat.JourneyMapMixin", "journeymap"),
@@ -37,6 +38,7 @@ public class SpatialGUICompatMixinPlugin implements IMixinConfigPlugin {
             Map.entry("compat.ShatterLibParticleMixin", "shatterlib"),
             Map.entry("compat.ShoulderSurfingCrosshairMixin", "shouldersurfing"),
             Map.entry("compat.SmoothF5Mixin", "smooth_f5"),
+            Map.entry("compat.SmoothGuiMixin", "smoothgui"),
             Map.entry("compat.SophisticatedCoreMixin", "sophisticatedcore"),
             Map.entry("compat.StorageDrawersMixin", "storagedrawers"),
             Map.entry("compat.WatutMixin", "watut"),
