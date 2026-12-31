@@ -2,7 +2,10 @@ __________ FIXES _________________
 ================================
 -------- HIGH PRIORITY ---------------
 
-Screen offset and mouse position off with higher screen monitors
+Add a config to hide the chat
+Hide titles
+
+Screen offset and mouse position off with higher resolution monitors ?
 
 Compat:
  - Real Camera (#25) (May not be possible)

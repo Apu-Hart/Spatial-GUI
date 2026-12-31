@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import org.tastytrash.spatialGUI.compat.RecipeViewerCompat;
+import org.tastytrash.spatialGUI.compat.ModLoaded;
 import org.tastytrash.spatialGUI.compat.ShaderCompat;
 import org.tastytrash.spatialGUI.config.preview.*;
 import org.tastytrash.spatialGUI.screenmanager.ScreenManagerScreen;
@@ -24,11 +24,7 @@ import net.fabricmc.loader.api.FabricLoader;
  *///?} else if forge {
 /*import net.minecraftforge.fml.loading.FMLPaths;
  *///?}
-//? if >=1.21.11 {
 import org.tastytrash.spatialGUI.editor.EditorMode;
-//?} else {
-/*import org.tastytrash.spatialGUI.editor.EditorMode;
-*///?}
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -37,11 +33,9 @@ public class SpatialGUIConfig {
 
     public static final ConfigClassHandler<SpatialGUIConfig> HANDLER =
             ConfigClassHandler.createBuilder(SpatialGUIConfig.class)
-                    //? if >=1.21.11 {
+                    //? if >1.20.1 {
                     .id(Identifier.fromNamespaceAndPath("spatial-gui", "config"))
-                    //?} else if >1.20.1 {
-                    /*.id(Identifier.fromNamespaceAndPath("spatial-gui", "config"))
-                     *///?} else {
+                    //?} else {
                     /*.id(new Identifier("spatial-gui", "config"))
                      *///?}
                     .serializer(config -> GsonConfigSerializerBuilder.create(config)
@@ -867,7 +861,7 @@ public class SpatialGUIConfig {
                 general.option(openEditor);
                 general.option(presetOption);
 
-                if (RecipeViewerCompat.isRecipeViewerLoaded()) {
+                if (ModLoaded.RECIPE_VIEWER) {
                     general.option(Option.<Double>createBuilder()
                             .name(Component.translatable("yacl3.config.spatial-gui:config.recipeViewerScaleMultiplier"))
                             .description(OptionDescription.of(Component.translatable("yacl3.config.spatial-gui:config.recipeViewerScaleMultiplier.desc")))

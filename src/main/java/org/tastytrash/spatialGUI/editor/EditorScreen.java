@@ -33,11 +33,9 @@ import org.tastytrash.spatialGUI.util.UiColors;
 import java.util.Arrays;
 
 public class EditorScreen extends Screen {
-    //? if >=1.21.11 {
+    //? if >1.20.1 {
     private static final Identifier INVENTORY_TEXTURE = Identifier.withDefaultNamespace("textures/gui/container/inventory.png");
-    //?} else if >1.20.1 {
-    /*private static final Identifier INVENTORY_TEXTURE = Identifier.withDefaultNamespace("textures/gui/container/inventory.png");
-     *///?} else {
+    //?} else {
     /*private static final Identifier INVENTORY_TEXTURE = new Identifier("textures/gui/container/inventory.png");
      *///?}
 
@@ -148,11 +146,7 @@ public class EditorScreen extends Screen {
 
     static void closeEditor() {
         var client = Minecraft.getInstance();
-        //? if <26.2 {
         if (client.screen instanceof EditorScreen screen) screen.onClose();
-        //?} else {
-        /*if (client.screen  instanceof EditorScreen screen) screen.onClose();
-        *///?}
     }
 
     @Override

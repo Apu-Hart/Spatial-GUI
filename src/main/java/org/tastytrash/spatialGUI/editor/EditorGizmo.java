@@ -11,7 +11,7 @@ import org.tastytrash.spatialGUI.config.ConfigManager;
 import org.tastytrash.spatialGUI.config.SpatialGUIConfig;
 import org.tastytrash.spatialGUI.util.MouseHandlerUtil;
 import org.tastytrash.spatialGUI.util.RenderUtil;
-import org.tastytrash.spatialGUI.util.RenderUtil.QuadBasis;
+import org.tastytrash.spatialGUI.util.RenderUtil.ScreenShape;
 
 public final class EditorGizmo {
     private static final int SCALE_HANDLES = 4;
@@ -65,7 +65,7 @@ public final class EditorGizmo {
         boolean started = pressed && !wasPressed;
         wasPressed = pressed;
 
-        QuadBasis basis = EditorMode.previewing() ? null : currentBasis();
+        ScreenShape basis = EditorMode.previewing() ? null : currentBasis();
         if (basis == null) {
             pressed = false;
             handle = -1;
@@ -73,7 +73,8 @@ public final class EditorGizmo {
             return;
         }
 
-        Vector2f plane = RenderUtil.getQuadPlanePosition(MouseHandlerUtil.getSourceX(), MouseHandlerUtil.getSourceY(), basis);
+        Vector2f plane = RenderUtil.getScreenUv(MouseHandlerUtil.getSourceX(), MouseHandlerUtil.getSourceY(), basis.flat());
+        if (plane != null) plane.sub(0.5f, 0.5f).mul(basis.halfWidth() * 2f, basis.halfHeight() * 2f);
 
         if (dragging) {
             if (!pressed) {
@@ -93,9 +94,9 @@ public final class EditorGizmo {
         }
     }
 
-    private static QuadBasis currentBasis() {
+    private static ScreenShape currentBasis() {
         if (!active()) return null;
-        QuadBasis basis = SpatialGUIClient.renderer().getWorldScreenRenderer().getQuadBasis();
+        ScreenShape basis = SpatialGUIClient.renderer().getWorldScreenRenderer().getShape();
         return basis != null && basis.halfHeight() > 0f ? basis : null;
     }
 
@@ -112,7 +113,7 @@ public final class EditorGizmo {
         dragging = false;
     }
 
-    private static int pick(Vector2f plane, QuadBasis basis) {
+    private static int pick(Vector2f plane, ScreenShape basis) {
         float radius = CORNER_HIT_RADIUS * basis.halfHeight();
         for (int i = 0; i < SCALE_HANDLES; i++) {
             if (plane.distanceSquared(cornerPosition(i, basis.halfWidth(), basis.halfHeight())) < radius * radius) return i;
@@ -133,12 +134,12 @@ public final class EditorGizmo {
         return new Vector2f(i < 2 ? -halfWidth : halfWidth, i % 2 == 0 ? -halfHeight : halfHeight);
     }
 
-    private static float cornerRatio(Vector2f plane, QuadBasis basis) {
+    private static float cornerRatio(Vector2f plane, ScreenShape basis) {
         Vector2f corner = cornerPosition(handle, basis.halfWidth(), basis.halfHeight());
         return plane.dot(corner) / corner.lengthSquared();
     }
 
-    private static void scaleTo(Vector2f plane, QuadBasis basis) {
+    private static void scaleTo(Vector2f plane, ScreenShape basis) {
         double factor = cornerRatio(plane, basis) / grabRatio;
         var config = ConfigManager.config();
         if (SpatialGUIClient.getEffectiveFirstPersonMode()) {
@@ -148,7 +149,7 @@ public final class EditorGizmo {
         }
     }
 
-    private static void moveTo(Vector2f plane, QuadBasis basis) {
+    private static void moveTo(Vector2f plane, ScreenShape basis) {
         var config = ConfigManager.config();
         boolean fp = SpatialGUIClient.getEffectiveFirstPersonMode();
 

@@ -2,6 +2,7 @@ package org.tastytrash.spatialGUI.util;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.util.Mth;
 import org.joml.Vector2d;
 import org.tastytrash.spatialGUI.compat.ControlifyCompat;
@@ -9,8 +10,7 @@ import org.tastytrash.spatialGUI.config.ConfigManager;
 import org.tastytrash.spatialGUI.editor.EditorMode;
 import org.tastytrash.spatialGUI.mixin.accessor.MouseHandlerAccessor;
 import org.tastytrash.spatialGUI.render.SpatialGUIRenderer;
-import org.tastytrash.spatialGUI.util.RenderUtil.QuadBasis;
-import org.tastytrash.spatialGUI.util.RenderUtil.CylinderBasis;
+import org.tastytrash.spatialGUI.util.RenderUtil.ScreenShape;
 //? if <26.3 {
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.system.MemoryStack;
@@ -65,11 +65,7 @@ public class MouseHandlerUtil {
             try (MemoryStack stack = MemoryStack.stackPush()) {
                 DoubleBuffer x = stack.mallocDouble(1);
                 DoubleBuffer y = stack.mallocDouble(1);
-                //? if >1.21.1 {
                 GLFW.glfwGetCursorPos(mc.getWindow().handle(), x, y);
-                //?} else {
-                /*GLFW.glfwGetCursorPos(mc.getWindow().getWindow(), x, y);
-                 *///?}
                 physicalX = x.get(0);
                 physicalY = y.get(0);
             }
@@ -112,10 +108,8 @@ public class MouseHandlerUtil {
         return Double.isNaN(physicalY) ? fallback : physicalY;
     }
 
-    public static Vector2d mapMousePosition(double srcX, double srcY, QuadBasis quadBasis, CylinderBasis cylinderBasis, double guiScale) {
-        Vector2d mouse = cylinderBasis != null
-                ? RenderUtil.getCylinderScreenPosition(srcX, srcY, cylinderBasis)
-                : RenderUtil.getQuadScreenPosition(srcX, srcY, quadBasis);
+    public static Vector2d mapMousePosition(double srcX, double srcY, ScreenShape shape, double guiScale) {
+        Vector2d mouse = RenderUtil.getScreenPosition(srcX, srcY, shape);
         if (mouse == null) {
             return null;
         }
@@ -159,20 +153,13 @@ public class MouseHandlerUtil {
 
     public static void syncCursorGrab() {
         Minecraft mc = Minecraft.getInstance();
-        //? if >=26.2 {
-        /*if (mc.gui.screen() == null || SpatialGUIRenderer.isCrosshairModeActive() || usesRawMouse(mc.gui.screen())) return;
-         *///?} else {
-        if (mc.screen == null || SpatialGUIRenderer.isCrosshairModeActive() || usesRawMouse(mc.screen)) return;
-        //?}
+        Screen screen = SpatialGUIRenderer.currentScreen();
+        if (screen == null || SpatialGUIRenderer.isCrosshairModeActive() || usesRawMouse(screen)) return;
         if (ControlifyCompat.isVirtualMouseActive()) return;
         MouseHandlerAccessor accessor = (MouseHandlerAccessor) mc.mouseHandler;
 
         //? if <26.3 {
-        //? if >1.21.1 {
         long window = mc.getWindow().handle();
-        //?} else {
-        /*long window = mc.getWindow().getWindow();
-         *///?}
         boolean cursorFree = GLFW.glfwGetInputMode(window, GLFW.GLFW_CURSOR) != GLFW.GLFW_CURSOR_DISABLED;
         //?} else {
         /*boolean cursorFree = !SDLMouse.SDL_GetWindowRelativeMouseMode(mc.getWindow().handle());
@@ -185,11 +172,9 @@ public class MouseHandlerUtil {
         double cy = centerY();
         //? if >26.2 {
         /*InputConstants.releaseMouse(mc.getWindow(), cx, cy);
-         *///?} else if >1.21.1 {
+         *///?} else {
         InputConstants.grabOrReleaseMouse(mc.getWindow(), InputConstants.CURSOR_NORMAL, cx, cy);
-        //?} else {
-        /*InputConstants.grabOrReleaseMouse(mc.getWindow(), InputConstants.CURSOR_NORMAL, cx, cy);
-         *///?}
+        //?}
         accessor.setRawXpos(cx);
         accessor.setRawYpos(cy);
         resetMouseState();
@@ -201,11 +186,7 @@ public class MouseHandlerUtil {
         MouseHandlerAccessor accessor = (MouseHandlerAccessor) mc.mouseHandler;
         boolean needsGrab = !accessor.getMouseGrabbed();
         //? if <26.3 {
-        //? if >1.21.1 {
         long window = mc.getWindow().handle();
-        //?} else {
-        /*long window = mc.getWindow().getWindow();
-         *///?}
         needsGrab |= GLFW.glfwGetInputMode(window, GLFW.GLFW_CURSOR) != GLFW.GLFW_CURSOR_DISABLED;
         //?}
         if (needsGrab) {
@@ -286,7 +267,7 @@ public class MouseHandlerUtil {
         addFreeLookDelta(stick[0] * LOOK_PX_PER_SECOND * dt, stick[1] * LOOK_PX_PER_SECOND * dt);
     }
 
-    public static boolean usesRawMouse(net.minecraft.client.gui.screens.Screen screen) {
+    public static boolean usesRawMouse(Screen screen) {
         return screen != null && screen.getClass().getName().startsWith("dev.tr7zw.itemswapper.");
     }
 

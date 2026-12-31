@@ -57,11 +57,7 @@ public class WindowMixin {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return false;
         if (mc.gui == null) return false;
-        //? if >=26.2 {
-        /*Screen screen = mc.gui.screen();
-        *///?} else {
-        Screen screen = mc.screen;
-        //?}
+        Screen screen = SpatialGUIRenderer.currentScreen();
         if (SpatialGUIClient.shouldHookScreen(screen)) return true;
         return SpatialGUIClient.shouldHookScreen(SpatialGUIAPI.getCurrentScreen());
     }

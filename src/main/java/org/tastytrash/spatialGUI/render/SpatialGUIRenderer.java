@@ -215,9 +215,9 @@ public class SpatialGUIRenderer {
             event.setCanceled(true);
             SpatialGUIRenderer.skipWindowOverride = false;
             //? if >=26.4 {
-            /^screenExtractor.extractIsolatedScreen(hookedScreen, event.getGuiGraphics().partialTicks(), worldScreen.getQuadBasis(), worldScreen.getCylinderBasis(), screenTexture);
+            /^screenExtractor.extractIsolatedScreen(hookedScreen, event.getGuiGraphics().partialTicks(), worldScreen.getShape(), screenTexture);
             ^///?} else {
-             screenExtractor.extractIsolatedScreen(hookedScreen, event.getPartialTick(), worldScreen.getQuadBasis(), worldScreen.getCylinderBasis(), screenTexture);
+             screenExtractor.extractIsolatedScreen(hookedScreen, event.getPartialTick(), worldScreen.getShape(), screenTexture);
             //?}
             SpatialGUIRenderer.skipWindowOverride = true;
         }
@@ -515,8 +515,8 @@ public class SpatialGUIRenderer {
     /** @return the mouse position in window pixels after mapping onto the screen, or null if the mapping fails */
     public Vector2d updateMousePosition(double sourceX, double sourceY) {
         Minecraft client = Minecraft.getInstance();
-        RenderUtil.QuadBasis quadBasis = worldScreen.getQuadBasis();
-        if (quadBasis == null) {
+        RenderUtil.ScreenShape shape = worldScreen.getShape();
+        if (shape == null) {
             return null;
         }
 
@@ -527,7 +527,7 @@ public class SpatialGUIRenderer {
 
         double guiScale = ConfigManager.config().getEffectiveGuiScale();
         Vector2d mappedMouse = MouseHandlerUtil.mapMousePosition(
-                sourceX, sourceY, quadBasis, worldScreen.getCylinderBasis(), guiScale
+                sourceX, sourceY, shape, guiScale
         );
 
         if (mappedMouse == null) {
@@ -546,7 +546,7 @@ public class SpatialGUIRenderer {
         if (hookedScreen == null) return false;
         return RenderUtil.isMouseOver(
                 MouseHandlerUtil.getSourceX(), MouseHandlerUtil.getSourceY(),
-                worldScreen.getQuadBasis(), worldScreen.getCylinderBasis());
+                worldScreen.getShape());
     }
 
     public static boolean isCrosshairModeActive() {
@@ -666,11 +666,11 @@ public class SpatialGUIRenderer {
     //?}
 
     public void extractIsolatedScreen(Screen screen, float partialTick) {
-        screenExtractor.extractIsolatedScreen(screen, partialTick, worldScreen.getQuadBasis(), worldScreen.getCylinderBasis(), screenTexture);
+        screenExtractor.extractIsolatedScreen(screen, partialTick, worldScreen.getShape(), screenTexture);
     }
 
     public void extractIsolatedScreen(Screen screen, float partialTick, Operation<Void> operation) {
-        screenExtractor.extractIsolatedScreen(screen, partialTick, worldScreen.getQuadBasis(), worldScreen.getCylinderBasis(), screenTexture, operation);
+        screenExtractor.extractIsolatedScreen(screen, partialTick, worldScreen.getShape(), screenTexture, operation);
     }
 
     public void clearTarget() {

@@ -13,8 +13,7 @@ import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 import org.tastytrash.spatialGUI.editor.EditorGizmo;
 import org.tastytrash.spatialGUI.editor.EditorMode;
-import org.tastytrash.spatialGUI.util.RenderUtil.QuadBasis;
-import org.tastytrash.spatialGUI.util.RenderUtil.CylinderBasis;
+import org.tastytrash.spatialGUI.util.RenderUtil.ScreenShape;
 //? if >1.21.1 {
 //? if <26.4 {
 import net.minecraft.client.renderer.RenderPipelines;
@@ -109,9 +108,8 @@ public class WorldScreenRenderer {
     *///?}
 
     private final ScreenTexture screenTexture;
-    private QuadBasis quadBasis;
-    private CylinderBasis cylinderBasis;
-    private long basisFrame = -1;
+    private ScreenShape shape;
+    private long shapeFrame = -1;
     private int meshQuadCount = 1;
     /** Quads the curved screen is split into. */
     private static final int CURVED_SEGMENTS = 32;
@@ -160,28 +158,21 @@ public class WorldScreenRenderer {
         return Math.round(smoothedLight);
     }
 
-    /** Scale and width-to-height ratio of the screen's texture. */
-    private record ScreenPose(float scale, float aspect) {}
-
     /** Recomputes where the screen is in the world. */
-    public void updateQuadBasis() {
+    public void updateShape() {
         if (Minecraft.getInstance().player == null) return;
         boolean isFirstPerson = SpatialGUIClient.getEffectiveFirstPersonMode();
-        updateScreenBases(computeScreenPose(null, isFirstPerson), isFirstPerson);
+        shape = computeShape(null, isFirstPerson);
     }
 
     /** Builds the screen's world pose and stores it in the shared pose stack, and applies it to the given matrices.
-     * @return the screen's scale and aspect ratio */
-    private ScreenPose computeScreenPose(PoseStack matrices, boolean isFirstPerson) {
+     * @return the screen's shape in the world */
+    private ScreenShape computeShape(PoseStack matrices, boolean isFirstPerson) {
         var renderer = SpatialGUIClient.renderer();
         float yaw = closing ? closeYaw : renderer.anchoredYaw() + CameraUtil.orbitYaw(isFirstPerson);
         float pitch = isFirstPerson ? (closing ? closePitch : renderer.anchoredPitch()) : 0;
         float pitchClamp = (float) ConfigManager.config().firstPersonPitchClamp;
-        //? if >=26.2 {
-        /*pitch = Mth.clamp(pitch, -pitchClamp, pitchClamp);
-         *///?} else {
         pitch = Mth.clamp(pitch, -pitchClamp, pitchClamp);
-        //?}
         float yawRadians = (float) Math.toRadians(yaw);
         float pitchRadians = (float) Math.toRadians(pitch);
 
@@ -210,54 +201,35 @@ public class WorldScreenRenderer {
         float aspect = target != null && target.height > 0
                 ? (float) target.width / (float) target.height
                 : 1.0f;
-        return new ScreenPose(scale, aspect);
+        return new ScreenShape(new Matrix4f(WORLD_POSE_STACK.last().pose()), aspect, scale, arcRadians(isFirstPerson));
     }
 
-    /** Stores the flat basis, and the curved one if enabled, from the current pose. */
-    private void updateScreenBases(ScreenPose pose, boolean isFirstPerson) {
-        Matrix4f worldPose = WORLD_POSE_STACK.last().pose();
-        quadBasis = RenderUtil.computeQuadBasis(worldPose, pose.aspect(), pose.scale());
-        if (isCurvedScreenActive(isFirstPerson)) {
-            var config = ConfigManager.config();
-            float arcRadians = (float) Math.toRadians(isFirstPerson ? config.curvedScreenArcDegrees : config.thirdPersonCurvedScreenArcDegrees);
-            cylinderBasis = RenderUtil.computeCylinderBasis(worldPose, pose.aspect(), pose.scale(), arcRadians);
-        } else {
-            cylinderBasis = null;
-        }
+    /** @return where the screen is in the world, recomputed if stale. */
+    public ScreenShape getShape() {
+        refreshShapeIfStale();
+        return shape;
     }
 
-    /** @return the flat screen's position and axes in the world, recomputed if stale. */
-    public QuadBasis getQuadBasis() {
-        refreshBasisIfStale();
-        return quadBasis;
-    }
-
-    /** @return the curved screen's position and axes in the world, recomputed if stale. */
-    public CylinderBasis getCylinderBasis() {
-        refreshBasisIfStale();
-        return cylinderBasis;
-    }
-
-    private void refreshBasisIfStale() {
+    private void refreshShapeIfStale() {
         long frame = SpatialGUIRenderer.frameCounter();
-        if (basisFrame != frame) {
-            updateQuadBasis();
-            basisFrame = frame;
+        if (shapeFrame != frame) {
+            updateShape();
+            shapeFrame = frame;
         }
     }
 
-    private static boolean isCurvedScreenActive(boolean isFirstPerson) {
+    /** @return how far the screen curves, 0 when flat. */
+    private static float arcRadians(boolean isFirstPerson) {
         var config = ConfigManager.config();
-        double arcDegrees = isFirstPerson ? config.curvedScreenArcDegrees : config.thirdPersonCurvedScreenArcDegrees;
         boolean enabled = isFirstPerson ? config.curvedScreenEnabled : config.thirdPersonCurvedScreenEnabled;
-        return enabled && Math.abs(arcDegrees) > 0.0001;
+        return enabled ? (float) Math.toRadians(isFirstPerson ? config.curvedScreenArcDegrees : config.thirdPersonCurvedScreenArcDegrees) : 0f;
     }
 
     private void addScreenQuadMesh(VertexConsumer buffer, Matrix4f pose, float aspect, boolean isFirstPerson) {
         var config = ConfigManager.config();
         int lightingTint = computeLightingTint();
-        boolean curved = isCurvedScreenActive(isFirstPerson);
-        float arcRadians = (float) Math.toRadians(isFirstPerson ? config.curvedScreenArcDegrees : config.thirdPersonCurvedScreenArcDegrees);
+        float arcRadians = arcRadians(isFirstPerson);
+        boolean curved = arcRadians != 0f;
 
         if (config.dropShadowEnabled && passAlpha == 1f) {
             float offsetX = (float) config.dropShadowHorizontalOffset;
@@ -553,17 +525,16 @@ public class WorldScreenRenderer {
         matrices.pushPose();
 
         boolean isFirstPerson = isFirstPersonNow();
-        ScreenPose screenPose = computeScreenPose(matrices, isFirstPerson);
+        shape = computeShape(matrices, isFirstPerson);
         recipeBookCloseDelay = isRecipeBookOpen ? -2 : Math.min(0, recipeBookCloseDelay + 1);
 
         Matrix4f pose = matrices.last().pose();
 
-        updateScreenBases(screenPose, isFirstPerson);
-        addScreenQuadMesh(buffer, pose, screenPose.aspect(), isFirstPerson);
+        addScreenQuadMesh(buffer, pose, shape.aspect(), isFirstPerson);
 
         //? if >=26.2 {
         /*if (overlayDraw != null) {
-            EditorGizmo.addHandles(SCREEN_BUFFER.getVertexBuilder(overlayDraw), pose, screenPose.aspect());
+            EditorGizmo.addHandles(SCREEN_BUFFER.getVertexBuilder(overlayDraw), pose, shape.aspect());
         }
         *///?} else {
         Matrix4f handlePose = EditorGizmo.active() && passAlpha == 1f ? new Matrix4f(pose) : null;
@@ -599,7 +570,7 @@ public class WorldScreenRenderer {
 
         //? if <26.2 {
         if (handlePose != null) {
-            drawHandles(handlePose, screenPose.aspect());
+            drawHandles(handlePose, shape.aspect());
         }
         //?}
     }

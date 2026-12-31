@@ -32,6 +32,7 @@ stonecutter parameters {
 
         string(current.parsed < "1.21.11") {
             replace(".grabOrReleaseMouse(mc.getWindow(), ", ".grabOrReleaseMouse(mc.getWindow().getWindow(), ")
+            replace("getWindow().handle()", "getWindow().getWindow()")
             replace("invertMouseY()", "invertYMouse()")
             replace("me.shedaniel.autoconfig.AutoConfigClient.getConfigScreen", "me.shedaniel.autoconfig.AutoConfig.getConfigScreen")
         }

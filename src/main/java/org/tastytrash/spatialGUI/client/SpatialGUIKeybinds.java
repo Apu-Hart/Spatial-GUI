@@ -3,7 +3,6 @@ package org.tastytrash.spatialGUI.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.tastytrash.spatialGUI.compat.JeiCompat;
@@ -115,11 +114,7 @@ public class SpatialGUIKeybinds {
         //? if <26.3 {
         InputConstants.Key key = InputConstants.getKey(toggleMouseFree.saveString());
         if (key.getType() != InputConstants.Type.KEYSYM) return false;
-        //? if >1.21.1 {
         long window = mc.getWindow().handle();
-        //?} else {
-        /*long window = mc.getWindow().getWindow();
-        *///?}
         return GLFW.glfwGetKey(window, key.getValue()) == GLFW.GLFW_PRESS;
         //?} else {
         /*return false;
@@ -140,12 +135,7 @@ public class SpatialGUIKeybinds {
             }
         }
         while (openConfig.consumeClick()) {
-            //? if >=26.2 {
-            /*Screen screen = SpatialGUIConfig.createScreen(mc.gui.screen());
-            *///?} else {
-            Screen screen = SpatialGUIConfig.createScreen(mc.screen);
-            //?}
-            mc.setScreen(screen);
+            mc.setScreen(SpatialGUIConfig.createScreen(SpatialGUIRenderer.currentScreen()));
         }
         while (openEditor.consumeClick()) {
             EditorMode.toggle(mc);

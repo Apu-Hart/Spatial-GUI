@@ -109,11 +109,7 @@ public class MouseHandlerMixin {
     private void spatialGUI$onMove(long handle, double x, double y, Operation<Void> original) {
         //?}
         Minecraft mc = Minecraft.getInstance();
-        //? if >1.21.1 {
         if (handle != mc.getWindow().handle()) return;
-        //?} else {
-        /*if (handle != mc.getWindow().getWindow()) return;
-         *///?}
 
         MouseHandlerAccessor acc = (MouseHandlerAccessor) this;
         boolean grabbed = acc.getMouseGrabbed();
@@ -200,11 +196,7 @@ public class MouseHandlerMixin {
                 && !EditorMode.mouseFree()
                 && SpatialGUIClient.getEffectiveFirstPersonMode();
         Minecraft mc = Minecraft.getInstance();
-        //? if >=26.2 {
-        /*Screen screen = mc.gui.screen();
-         *///?} else {
-        Screen screen = mc.screen;
-        //?}
+        Screen screen = SpatialGUIRenderer.currentScreen();
         if (crosshairIncoming || screen == null || !SpatialGUIClient.shouldHookScreen(screen)) return;
         var window = mc.getWindow();
         if (spatialGUI$preReleaseX < 0 || spatialGUI$preReleaseY < 0
@@ -232,11 +224,7 @@ public class MouseHandlerMixin {
         if (action != 1 || !SpatialGUIClient.isEnabled()) return;
         var renderer = SpatialGUIClient.renderer();
         if (renderer == null) return;
-        //? if >=26.2 {
-        /*Screen screen = Minecraft.getInstance().gui.screen();
-         *///?} else {
-        Screen screen = Minecraft.getInstance().screen;
-        //?}
+        Screen screen = SpatialGUIRenderer.currentScreen();
         if (screen == null || screen != renderer.getHookedScreen()) return;
 
         var config = ConfigManager.config();

@@ -6,8 +6,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import org.tastytrash.spatialGUI.config.ConfigManager;
 import org.tastytrash.spatialGUI.util.MouseHandlerUtil;
-import org.tastytrash.spatialGUI.util.RenderUtil.CylinderBasis;
-import org.tastytrash.spatialGUI.util.RenderUtil.QuadBasis;
+import org.tastytrash.spatialGUI.util.RenderUtil.ScreenShape;
 
 //? if >1.21.1 {
 import net.minecraft.client.gui.render.GuiRenderer;
@@ -131,11 +130,11 @@ public class ScreenExtractor {
     }
     //?}
 
-    public void extractIsolatedScreen(Screen screen, float partialTick, QuadBasis quadBasis, CylinderBasis cylinderBasis, ScreenTexture screenTexture) {
-        extractIsolatedScreen(screen, partialTick, quadBasis, cylinderBasis, screenTexture, null);
+    public void extractIsolatedScreen(Screen screen, float partialTick, ScreenShape shape, ScreenTexture screenTexture) {
+        extractIsolatedScreen(screen, partialTick, shape, screenTexture, null);
     }
 
-    public void extractIsolatedScreen(Screen screen, float partialTick, QuadBasis quadBasis, CylinderBasis cylinderBasis, ScreenTexture screenTexture, Operation<Void> renderOperation) {
+    public void extractIsolatedScreen(Screen screen, float partialTick, ScreenShape shape, ScreenTexture screenTexture, Operation<Void> renderOperation) {
         ensureScreenGuiRenderer();
         Minecraft mc = Minecraft.getInstance();
         double guiScale = ConfigManager.config().getEffectiveGuiScale();
@@ -143,9 +142,9 @@ public class ScreenExtractor {
         //? if neoforge {
         /*flatCursor = ControlifyCompat.isVirtualMouseActive() && !SpatialGUIRenderer.isCrosshairModeActive();
          *///?}
-        if (quadBasis != null && !flatCursor) {
+        if (shape != null && !flatCursor) {
             MouseHandlerUtil.mapMousePosition(MouseHandlerUtil.getSourceX(), MouseHandlerUtil.getSourceY(),
-                    quadBasis, cylinderBasis, guiScale);
+                    shape, guiScale);
         }
 
         int mouseX = MouseHandlerUtil.getHoverX();

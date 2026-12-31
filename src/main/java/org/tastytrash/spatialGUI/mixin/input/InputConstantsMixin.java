@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.tastytrash.spatialGUI.SpatialGUI;
 import org.tastytrash.spatialGUI.client.SpatialGUIClient;
+import org.tastytrash.spatialGUI.render.SpatialGUIRenderer;
 import org.tastytrash.spatialGUI.config.ConfigManager;
 import org.tastytrash.spatialGUI.editor.EditorMode;
 
@@ -31,11 +32,7 @@ public class InputConstantsMixin {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return false;
 
-        //? if >=26.2 {
-        /*Screen screen = mc.gui.screen();
-        *///?} else {
-        Screen screen = mc.screen;
-        //?}
+        Screen screen = SpatialGUIRenderer.currentScreen();
         if (screen == null || !SpatialGUIClient.shouldHookScreen(screen)) return false;
 
         return SpatialGUIClient.shouldUseFirstPersonMode(screen);

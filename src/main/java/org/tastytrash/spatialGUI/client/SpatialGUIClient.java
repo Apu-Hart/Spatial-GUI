@@ -222,11 +222,7 @@ public class SpatialGUIClient {
     }
 
     public static void showScreen(Minecraft client, Screen screen) {
-        //? if >1.21.11 {
         client.setScreen(screen);
-        //?} else {
-        /*client.setScreen(screen);
-        *///?}
     }
 
     public static SpatialGUIRenderer renderer() {

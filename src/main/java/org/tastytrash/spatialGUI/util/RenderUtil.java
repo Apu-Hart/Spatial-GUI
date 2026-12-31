@@ -2,13 +2,12 @@ package org.tastytrash.spatialGUI.util;
 
 import org.joml.*;
 import org.tastytrash.spatialGUI.compat.AeroCamSyncCompat;
-import org.tastytrash.spatialGUI.compat.RecipeViewerCompat;
+import org.tastytrash.spatialGUI.compat.ModLoaded;
 import org.tastytrash.spatialGUI.config.ConfigManager;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
-import org.tastytrash.spatialGUI.compat.VulkanModCompat;
 import org.tastytrash.spatialGUI.mixin.accessor.GameRendererInvoker;
 
 import java.lang.Math;
@@ -16,9 +15,13 @@ import java.lang.Math;
 public final class RenderUtil {
     private RenderUtil() {}
 
-    public record QuadBasis(Vector3f centerOffset, Vector3f right, Vector3f up, Vector3f normal, float halfWidth, float halfHeight) {}
-
-    public record CylinderBasis(Vector3f axisPos, Vector3f axisDir, Vector3f refDir, Vector3f center, float radius, float arcRadians, float halfHeight) {}
+    public record ScreenShape(Matrix4f pose, float aspect, float scale, float arc) {
+        public float halfWidth() { return aspect * 0.5f * scale; }
+        public float halfHeight() { return 0.5f * scale; }
+        public Vector3f right() { return pose.transformDirection(new Vector3f(1f, 0f, 0f)).normalize(); }
+        public Vector3f up() { return pose.transformDirection(new Vector3f(0f, 1f, 0f)).normalize(); }
+        public ScreenShape flat() { return new ScreenShape(pose, aspect, scale, 0f); }
+    }
 
     public static void addQuadVertex(VertexConsumer buffer, Matrix4f pose, float x, float y, float z, float u, float v) {
         addQuadVertex(buffer, pose, x, y, z, u, v, 255, ConfigManager.config().screenAlpha);
@@ -39,7 +42,7 @@ public final class RenderUtil {
     public static void addScreenQuad(VertexConsumer buffer, Matrix4f pose, float aspect, int rgb, int a) {
         float halfWidth = aspect * 0.5F;
         float halfHeight = 0.5F;
-        if (VulkanModCompat.isVulkanModLoaded()) {
+        if (ModLoaded.VULKANMOD) {
             addQuadVertex(buffer, pose, -halfWidth, -halfHeight, 0.0F, 0.0F, 1.0F, rgb, a);
             addQuadVertex(buffer, pose, halfWidth, -halfHeight, 0.0F, 1.0F, 1.0F, rgb, a);
             addQuadVertex(buffer, pose, halfWidth, halfHeight, 0.0F, 1.0F, 0.0F, rgb, a);
@@ -92,21 +95,10 @@ public final class RenderUtil {
     private static float calculateFovScaleMultiplier(boolean autoScaleByFov) {
         if (!autoScaleByFov) return 1.0f;
 
-        float currentFov;
         //? if >=26.1.2 {
-        currentFov = Minecraft.getInstance().gameRenderer.getMainCamera().getFov();
+        float currentFov = cameraFov();
         //?} else {
-        /*if (ConfigManager.config().overrideFov) {
-            currentFov = ConfigManager.config().getEffectiveTargetFov();
-        } else {
-            currentFov = (float) ((GameRendererInvoker) Minecraft.getInstance().gameRenderer)
-                    .spatialGUI$getFov(Minecraft.getInstance().gameRenderer.getMainCamera(),
-                            //? if >1.20.1 {
-                            Minecraft.getInstance().gameRenderer.getMainCamera().getPartialTickTime(), true);
-                            //?} else {
-                            /^Minecraft.getInstance().getFrameTime(), true);
-                            ^///?}
-        }
+        /*float currentFov = ConfigManager.config().overrideFov ? ConfigManager.config().getEffectiveTargetFov() : cameraFov();
         *///?}
         float baselineFov = (float) ConfigManager.config().autoScaleBaselineFov;
         float power = (float) ConfigManager.config().autoScaleScreenPower;
@@ -145,7 +137,7 @@ public final class RenderUtil {
             yawOffset = -yawOffset;
         }
 
-        float recipeViewerMultiplier = RecipeViewerCompat.isRecipeViewerLoaded()
+        float recipeViewerMultiplier = ModLoaded.RECIPE_VIEWER
                 ? (float) ConfigManager.config().recipeViewerScaleMultiplier
                 : 1.0f;
 
@@ -159,169 +151,72 @@ public final class RenderUtil {
         );
     }
 
-    public static QuadBasis computeQuadBasis(Matrix4f worldPose, float aspect, float scale) {
-        Vector3f centerOffset = worldPose.transformPosition(new Vector3f());
-        Vector3f right = worldPose.transformDirection(1f, 0f, 0f, new Vector3f()).normalize();
-        Vector3f up = worldPose.transformDirection(0f, 1f, 0f, new Vector3f()).normalize();
-        Vector3f normal = new Vector3f(right).cross(up).normalize();
-        float halfWidth = aspect * 0.5f * scale;
-        float halfHeight = 0.5f * scale;
-        return new QuadBasis(centerOffset, right, up, normal, halfWidth, halfHeight);
+    private static float cameraFov() {
+        Minecraft mc = Minecraft.getInstance();
+        var camera = mc.gameRenderer.getMainCamera();
+        //? if >=26.1.2 {
+        return camera.getFov();
+        //?} else if >1.20.1 {
+        /*return (float) ((GameRendererInvoker) mc.gameRenderer).spatialGUI$getFov(camera, camera.getPartialTickTime(), true);
+        *///?} else {
+        /*return (float) ((GameRendererInvoker) mc.gameRenderer).spatialGUI$getFov(camera, mc.getFrameTime(), true);
+        *///?}
     }
 
-    private static float[] buildCameraRayDirection(double screenX, double screenY) {
-        Minecraft mc = Minecraft.getInstance();
-        int screenWidth = mc.getWindow().getScreenWidth();
-        int screenHeight = mc.getWindow().getScreenHeight();
-
-        double ndcX = (screenX / (double) screenWidth) * 2.0 - 1.0;
-        double ndcY = 1.0 - (screenY / (double) screenHeight) * 2.0;
-
-        //? if >=26.2 {
-        /*var camera = mc.gameRenderer.getMainCamera();
-        float yawRadians = (float) Math.toRadians(CameraUtil.yaw());
-        float pitchRadians = (float) Math.toRadians(CameraUtil.pitch());
-        *///?} else {
-        var camera = mc.gameRenderer.getMainCamera();
-        float yawRadians = (float) Math.toRadians(CameraUtil.yaw());
-        float pitchRadians = (float) Math.toRadians(CameraUtil.pitch());
-        //?}
-
-        float fx = (float) (-Math.sin(yawRadians) * Math.cos(pitchRadians));
-        float fy = (float) (-Math.sin(pitchRadians));
-        float fz = (float) (Math.cos(yawRadians) * Math.cos(pitchRadians));
-        float fInv = 1.0f / (float) Math.sqrt(fx * fx + fy * fy + fz * fz);
-        fx *= fInv;
-        fy *= fInv;
-        fz *= fInv;
-
-        float rx = -(float) Math.cos(yawRadians);
-        float ry = 0f;
-        float rz = -(float) Math.sin(yawRadians);
-        float rInv = 1.0f / (float) Math.sqrt(rx * rx + rz * rz);
-        rx *= rInv;
-        rz *= rInv;
-
-        float ux = ry * fz - rz * fy;
-        float uy = rz * fx - rx * fz;
-        float uz = rx * fy - ry * fx;
-        float uInv = 1.0f / (float) Math.sqrt(ux * ux + uy * uy + uz * uz);
-        ux *= uInv;
-        uy *= uInv;
-        uz *= uInv;
-
-        //? if >=26.1.2 {
-        float fovDegrees = camera.getFov();
-         //?} else {
-        /*float fovDegrees = (float) ((GameRendererInvoker) mc.gameRenderer)
-                .spatialGUI$getFov(camera,
-                        //? if >1.20.1 {
-                        camera.getPartialTickTime(), true);
-                        //?} else {
-                        /^Minecraft.getInstance().getFrameTime(), true);
-                        ^///?}
-        *///?}
-        float aspect = (float) screenWidth / (float) screenHeight;
-        float tanHalfFovY = (float) Math.tan(Math.toRadians(fovDegrees / 2.0));
-        float tanHalfFovX = tanHalfFovY * aspect;
-
-        float xCoeff = (float) ndcX * tanHalfFovX;
-        float yCoeff = (float) ndcY * tanHalfFovY;
-
-        float dx = fx + rx * xCoeff + ux * yCoeff;
-        float dy = fy + ry * xCoeff + uy * yCoeff;
-        float dz = fz + rz * xCoeff + uz * yCoeff;
-        float dInv = 1.0f / (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
-        dx *= dInv;
-        dy *= dInv;
-        dz *= dInv;
-        float[] ray = new float[]{dx, dy, dz};
+    private static Vector3d cameraRay(double mouseX, double mouseY) {
+        var window = Minecraft.getInstance().getWindow();
+        double tan = Math.tan(Math.toRadians(cameraFov() / 2.0));
+        double aspect = (double) window.getScreenWidth() / window.getScreenHeight();
+        Vector3d ray = new Vector3d(
+                (mouseX / window.getScreenWidth() * 2.0 - 1.0) * tan * aspect,
+                (1.0 - mouseY / window.getScreenHeight() * 2.0) * tan,
+                -1.0)
+                .rotateX(Math.toRadians(-CameraUtil.pitch()))
+                .rotateY(Math.toRadians(180.0 - CameraUtil.yaw()))
+                .normalize();
         //? if aerocamsync {
-        /*AeroCamSyncCompat.tiltRay(ray, camera.getPartialTickTime());
+        /*float[] tilted = {(float) ray.x, (float) ray.y, (float) ray.z};
+        AeroCamSyncCompat.tiltRay(tilted, Minecraft.getInstance().gameRenderer.getMainCamera().getPartialTickTime());
+        ray.set(tilted[0], tilted[1], tilted[2]);
         *///?}
         return ray;
     }
 
-    public static Vector2f getQuadPlanePosition(double screenX, double screenY, QuadBasis basis) {
-        float[] ray = buildCameraRayDirection(screenX, screenY);
-        if (ray == null) {
-            return null;
+    public static Vector2f getScreenUv(double mouseX, double mouseY, ScreenShape shape) {
+        Matrix4d inverse = new Matrix4d(shape.pose()).invert();
+        Vector3d pos = inverse.transformPosition(new Vector3d());
+        Vector3d ray = inverse.transformDirection(cameraRay(mouseX, mouseY));
+        double arc = shape.arc();
+        double radius = shape.aspect() / arc;
+
+        double t;
+        if (arc == 0) {
+            t = -pos.z / ray.z;
+        } else {
+            double z = pos.z - radius;
+            double a = ray.x * ray.x + ray.z * ray.z;
+            double b = pos.x * ray.x + z * ray.z;
+            double root = Math.sqrt(b * b - a * (pos.x * pos.x + z * z - radius * radius));
+            t = (-b - root) / a;
+            if (t <= 0) t = (-b + root) / a;
         }
-        float dx = ray[0];
-        float dy = ray[1];
-        float dz = ray[2];
+        if (!(t > 0) || !Double.isFinite(t)) return null;
 
-
-        Vector3f norm = basis.normal();
-        float denom = dx * norm.x() + dy * norm.y() + dz * norm.z();
-        if (Math.abs(denom) < 1e-6f) {
-            return null;
-        }
-
-        Vector3f center = basis.centerOffset();
-        float t = (center.x() * norm.x() + center.y() * norm.y() + center.z() * norm.z()) / denom;
-        if (t <= 0f || Float.isNaN(t) || Float.isInfinite(t)) {
-            return null;
-        }
-
-        float hx = dx * t - center.x();
-        float hy = dy * t - center.y();
-        float hz = dz * t - center.z();
-
-        Vector3f bRight = basis.right();
-        Vector3f bUp = basis.up();
-        float localX = hx * bRight.x() + hy * bRight.y() + hz * bRight.z();
-        float localY = hx * bUp.x() + hy * bUp.y() + hz * bUp.z();
-
-        return new Vector2f(localX, localY);
+        pos.fma(t, ray);
+        double u = arc == 0 ? pos.x / shape.aspect() : Math.atan2(pos.x / radius, 1.0 - pos.z / radius) / arc;
+        return new Vector2f((float) u + 0.5f, (float) pos.y + 0.5f);
     }
 
-    private static Vector2f getQuadUv(double screenX, double screenY, QuadBasis basis) {
-        if (basis.halfWidth() <= 0f || basis.halfHeight() <= 0f) {
-            return null;
-        }
-
-        Vector2f plane = getQuadPlanePosition(screenX, screenY, basis);
-        if (plane == null) {
-            return null;
-        }
-
-        float u = (plane.x / basis.halfWidth() + 1f) / 2f;
-        float v = (plane.y / basis.halfHeight() + 1f) / 2f;
-
-        if (Float.isNaN(u) || Float.isNaN(v)) {
-            return null;
-        }
-
-        return new Vector2f(u, v);
-    }
-
-    public static boolean isMouseOverQuad(double screenX, double screenY, QuadBasis basis) {
-        Vector2f uv = getQuadUv(screenX, screenY, basis);
-        return uv != null && uv.x >= 0f && uv.x <= 1f && uv.y >= 0f && uv.y <= 1f;
-    }
-
-    public static Vector2d getQuadScreenPosition(double screenX, double screenY, QuadBasis basis) {
-        Vector2f uv = getQuadUv(screenX, screenY, basis);
+    public static Vector2d getScreenPosition(double mouseX, double mouseY, ScreenShape shape) {
+        Vector2f uv = getScreenUv(mouseX, mouseY, shape);
         if (uv == null) return null;
-
-        Minecraft mc = Minecraft.getInstance();
-        float clampedU = Mth.clamp(uv.x, 0.0f, 1.0f);
-        float clampedV = Mth.clamp(uv.y, 0.0f, 1.0f);
-
-        int targetWidth = mc.getWindow().getWidth();
-        int targetHeight = mc.getWindow().getHeight();
-
-        return new Vector2d(clampedU * targetWidth, (1.0 - clampedV) * targetHeight);
+        var window = Minecraft.getInstance().getWindow();
+        return new Vector2d(Mth.clamp(uv.x, 0.0f, 1.0f) * window.getWidth(), (1.0 - Mth.clamp(uv.y, 0.0f, 1.0f)) * window.getHeight());
     }
 
-    public static CylinderBasis computeCylinderBasis(Matrix4f worldPose, float aspect, float scale, float arcRadians) {
-        float radiusLocal = aspect / arcRadians;
-        Vector3f axisPos = worldPose.transformPosition(0.0f, 0.0f, radiusLocal, new Vector3f());
-        Vector3f center = worldPose.transformPosition(new Vector3f());
-        Vector3f axisDir = worldPose.transformDirection(0.0f, 1.0f, 0.0f, new Vector3f()).normalize();
-        Vector3f refDir = worldPose.transformDirection(0.0f, 0.0f, arcRadians < 0.0f ? 1.0f : -1.0f, new Vector3f()).normalize();
-        return new CylinderBasis(axisPos, axisDir, refDir, center, radiusLocal * scale, arcRadians, 0.5f * scale);
+    public static boolean isMouseOver(double mouseX, double mouseY, ScreenShape shape) {
+        Vector2f uv = shape == null ? null : getScreenUv(mouseX, mouseY, shape);
+        return uv != null && uv.x >= 0f && uv.x <= 1f && uv.y >= 0f && uv.y <= 1f;
     }
 
     public static void addCurvedScreenQuad(VertexConsumer buffer, Matrix4f pose, float aspect, float arcRadians, int segments) {
@@ -340,7 +235,7 @@ public final class RenderUtil {
             float z = radius * (1.0F - (float) Math.cos(angle));
             float u = i / (float) segments;
 
-            if (VulkanModCompat.isVulkanModLoaded()) {
+            if (ModLoaded.VULKANMOD) {
                 addQuadVertex(buffer, pose, prevX, -0.5F, prevZ, prevU, 1.0F, rgb, a);
                 addQuadVertex(buffer, pose, x, -0.5F, z, u, 1.0F, rgb, a);
                 addQuadVertex(buffer, pose, x, 0.5F, z, u, 0.0F, rgb, a);
@@ -356,115 +251,5 @@ public final class RenderUtil {
             prevZ = z;
             prevU = u;
         }
-    }
-
-    private static Vector2f getCylinderUv(double screenX, double screenY, CylinderBasis basis) {
-        float[] ray = buildCameraRayDirection(screenX, screenY);
-        if (ray == null) {
-            return null;
-        }
-        float dx = ray[0];
-        float dy = ray[1];
-        float dz = ray[2];
-
-        Vector3f axis = basis.axisPos();
-        Vector3f up = basis.axisDir();
-        float radius = basis.radius();
-
-        float ox = -axis.x();
-        float oy = -axis.y();
-        float oz = -axis.z();
-
-        float dParallel = dx * up.x() + dy * up.y() + dz * up.z();
-        float oParallel = ox * up.x() + oy * up.y() + oz * up.z();
-
-        float dpx = dx - up.x() * dParallel;
-        float dpy = dy - up.y() * dParallel;
-        float dpz = dz - up.z() * dParallel;
-        float opx = ox - up.x() * oParallel;
-        float opy = oy - up.y() * oParallel;
-        float opz = oz - up.z() * oParallel;
-
-        float a = dpx * dpx + dpy * dpy + dpz * dpz;
-        if (a < 1.0e-10f) {
-            return null;
-        }
-        float b = 2.0f * (opx * dpx + opy * dpy + opz * dpz);
-        float c = opx * opx + opy * opy + opz * opz - radius * radius;
-        float discriminant = b * b - 4.0f * a * c;
-        if (discriminant < 0.0f) {
-            return null;
-        }
-        float sqrtDisc = (float) Math.sqrt(discriminant);
-        float t = (-b - sqrtDisc) / (2.0f * a);
-        if (t <= 0.0f) {
-            t = (-b + sqrtDisc) / (2.0f * a);
-        }
-        if (t <= 0.0f || Float.isNaN(t) || Float.isInfinite(t)) {
-            return null;
-        }
-
-        float hx = dx * t;
-        float hy = dy * t;
-        float hz = dz * t;
-
-        float rx = hx - axis.x();
-        float ry = hy - axis.y();
-        float rz = hz - axis.z();
-        float rParallel = rx * up.x() + ry * up.y() + rz * up.z();
-        rx -= up.x() * rParallel;
-        ry -= up.y() * rParallel;
-        rz -= up.z() * rParallel;
-        float rLength = (float) Math.sqrt(rx * rx + ry * ry + rz * rz);
-        if (rLength < 1.0e-6f) {
-            return null;
-        }
-        rx /= rLength;
-        ry /= rLength;
-        rz /= rLength;
-
-        Vector3f ref = basis.refDir();
-        float cosPhi = ref.x() * rx + ref.y() * ry + ref.z() * rz;
-        float sinPhi = (up.y() * rz - up.z() * ry) * ref.x()
-                + (up.z() * rx - up.x() * rz) * ref.y()
-                + (up.x() * ry - up.y() * rx) * ref.z();
-        float phi = (float) Math.atan2(sinPhi, cosPhi);
-
-        float arc = basis.arcRadians();
-        float u = 0.5f + phi / arc;
-
-        Vector3f center = basis.center();
-        float vertical = (hx - center.x()) * up.x() + (hy - center.y()) * up.y() + (hz - center.z()) * up.z();
-        float v = 0.5f + vertical / (2.0f * basis.halfHeight());
-
-        if (Float.isNaN(u) || Float.isNaN(v)) {
-            return null;
-        }
-
-        return new Vector2f(u, v);
-    }
-
-    public static boolean isMouseOverCylinder(double screenX, double screenY, CylinderBasis basis) {
-        Vector2f uv = getCylinderUv(screenX, screenY, basis);
-        return uv != null && uv.x >= 0f && uv.x <= 1f && uv.y >= 0f && uv.y <= 1f;
-    }
-
-    public static Vector2d getCylinderScreenPosition(double screenX, double screenY, CylinderBasis basis) {
-        Vector2f uv = getCylinderUv(screenX, screenY, basis);
-        if (uv == null) return null;
-
-        Minecraft mc = Minecraft.getInstance();
-        float clampedU = Mth.clamp(uv.x, 0.0f, 1.0f);
-        float clampedV = Mth.clamp(uv.y, 0.0f, 1.0f);
-
-        int targetWidth = mc.getWindow().getWidth();
-        int targetHeight = mc.getWindow().getHeight();
-
-        return new Vector2d(clampedU * targetWidth, (1.0 - clampedV) * targetHeight);
-    }
-
-    public static boolean isMouseOver(double screenX, double screenY, QuadBasis quad, CylinderBasis cylinder) {
-        return (cylinder != null && isMouseOverCylinder(screenX, screenY, cylinder))
-                || (quad != null && isMouseOverQuad(screenX, screenY, quad));
     }
 }

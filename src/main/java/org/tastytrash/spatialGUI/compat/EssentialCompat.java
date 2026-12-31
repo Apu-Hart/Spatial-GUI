@@ -3,31 +3,17 @@ package org.tastytrash.spatialGUI.compat;
 import com.mojang.blaze3d.platform.Window;
 
 import java.util.Set;
-//? if fabric {
-import net.fabricmc.loader.api.FabricLoader;
-//?} else if neoforge {
-/*import net.neoforged.fml.loading.LoadingModList;
- *///?} else if forge {
-/*import net.minecraftforge.fml.loading.LoadingModList;
- *///?}
 
 public class EssentialCompat {
 
     private EssentialCompat() {}
 
-    private static boolean isModLoaded(String id) {
-        //? if fabric {
-        return FabricLoader.getInstance().isModLoaded(id);
-        //?} else {
-        /*return LoadingModList.get().getModFileById(id) != null;
-         *///?}
-    }
 
     private static final boolean LOADED = isEssentialLoaded();
 
     private static boolean isEssentialLoaded() {
         try {
-            if (isModLoaded("essential") || isModLoaded("essential-loader") || isModLoaded("essential-container")) return true;
+            if (ModLoaded.check("essential") || ModLoaded.check("essential-loader") || ModLoaded.check("essential-container")) return true;
             ClassLoader loader = EssentialCompat.class.getClassLoader();
             return loader.getResource("gg/essential/Essential.class") != null
                     || loader.getResource("gg/essential/api/EssentialAPI.class") != null;

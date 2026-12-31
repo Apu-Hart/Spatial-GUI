@@ -4,27 +4,15 @@ import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
+import org.tastytrash.spatialGUI.compat.ModLoaded;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-//? if fabric {
-import net.fabricmc.loader.api.FabricLoader;
-//?} else if neoforge {
-/*import net.neoforged.fml.loading.LoadingModList;
- *///?} else if forge {
-/*import net.minecraftforge.fml.loading.LoadingModList;
- *///?}
 
 public class SpatialGUICompatMixinPlugin implements IMixinConfigPlugin {
-    private static boolean isModLoaded(String id) {
-        //? if fabric {
-        return FabricLoader.getInstance().isModLoaded(id);
-        //?} else {
-        /*return LoadingModList.get().getModFileById(id) != null;
-         *///?}
-    }
 
     private static final Map<String, String> OPTIONAL_MIXINS = Map.ofEntries(
             Map.entry("compat.BetterThirdPersonMixin", "betterthirdperson"),
@@ -58,7 +46,7 @@ public class SpatialGUICompatMixinPlugin implements IMixinConfigPlugin {
         OPTIONAL_MIXINS.forEach((mixin, modId) -> {
             String path = "org/tastytrash/spatialGUI/mixin/" + mixin.replace('.', '/') + ".class";
             boolean compiled = getClass().getClassLoader().getResource(path) != null;
-            if (compiled && isModLoaded(modId)) mixins.add(mixin);
+            if (compiled && ModLoaded.check(modId)) mixins.add(mixin);
         });
         return mixins;
     }
