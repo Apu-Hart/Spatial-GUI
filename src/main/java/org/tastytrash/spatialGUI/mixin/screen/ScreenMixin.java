@@ -82,7 +82,7 @@ public class ScreenMixin {
     //?} else if >1.20.1 {
     /*@Inject(method = "renderBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", at = @At("HEAD"), cancellable = true)
     private void spatialGUI$removeBackground(CallbackInfo ci) {
-        if (SpatialGUIClient.renderer() != null && SpatialGUIClient.renderer().shouldCapture() && SpatialGUIClient.isEnabled()) {
+        if (SpatialGUIClient.renderer() != null && SpatialGUIClient.renderer().shouldCapture()) {
             ci.cancel();
         }
     }
@@ -95,14 +95,14 @@ public class ScreenMixin {
 
     @Inject(method = "renderBlurredBackground", at = @At("HEAD"), cancellable = true)
     private void spatialGUI$removeBlurredBackground(CallbackInfo ci) {
-        if (SpatialGUIClient.renderer() != null && SpatialGUIClient.renderer().shouldCapture() && SpatialGUIClient.isEnabled()) {
+        if (SpatialGUIClient.renderer() != null && SpatialGUIClient.renderer().shouldCapture()) {
             ci.cancel();
         }
     }
     *///?} else {
     /*@Inject(method = "renderBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("HEAD"), cancellable = true)
     private void spatialGUI$removeBackgroundOverlay(CallbackInfo ci) {
-        if (SpatialGUIClient.renderer() != null && SpatialGUIClient.renderer().shouldCapture() && SpatialGUIClient.isEnabled()) {
+        if (SpatialGUIClient.renderer() != null && SpatialGUIClient.renderer().shouldCapture()) {
             if (Minecraft.getInstance().level == null) return;
             ci.cancel();
         }

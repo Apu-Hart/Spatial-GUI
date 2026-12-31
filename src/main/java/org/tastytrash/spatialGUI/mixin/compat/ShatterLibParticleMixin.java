@@ -14,7 +14,7 @@ public class ShatterLibParticleMixin {
     @ModifyVariable(method = "renderScreenParticles", at = @At("HEAD"), argsOnly = true, remap = false, require = 0)
     private static GuiGraphicsExtractor spatialGUI$redirectParticles(GuiGraphicsExtractor graphics) {
         var renderer = SpatialGUIClient.renderer();
-        if (renderer == null || !SpatialGUIClient.isEnabled() || !renderer.shouldCapture()) {
+        if (renderer == null || !renderer.shouldCapture()) {
             return graphics;
         }
         return renderer.createIsolatedGraphics();

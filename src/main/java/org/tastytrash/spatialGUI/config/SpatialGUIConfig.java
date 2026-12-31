@@ -8,6 +8,7 @@ import dev.isxander.yacl3.config.v2.api.SerialEntry;
 import dev.isxander.yacl3.config.v2.api.autogen.*;
 import dev.isxander.yacl3.config.v2.api.serializer.GsonConfigSerializerBuilder;
 import net.minecraft.client.Minecraft;
+import org.tastytrash.spatialGUI.mixin.accessor.WindowAccessor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -700,8 +701,7 @@ public class SpatialGUIConfig {
             int maxFit = Mth.clamp(Math.min(window.getWidth() / 320, window.getHeight() / 240), 1, 6);
             return Mth.clamp(guiScale, 1, maxFit);
         }
-        Minecraft mc = Minecraft.getInstance();
-        return mc.getWindow().calculateScale(mc.options.guiScale().get(), mc.isEnforceUnicode());
+        return (int) ((WindowAccessor) (Object) Minecraft.getInstance().getWindow()).spatialGUI$getRawGuiScale();
     }
 
     public float getEffectiveTargetFov() {

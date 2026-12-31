@@ -84,7 +84,7 @@ public abstract class GameRendererMixin {
 
     @Unique
     private boolean spatialGUI$isCapturing(SpatialGUIRenderer renderer) {
-        return renderer != null && renderer.shouldCapture() && SpatialGUIClient.isEnabled();
+        return renderer != null && renderer.shouldCapture();
     }
 
     @Unique
@@ -441,7 +441,7 @@ public abstract class GameRendererMixin {
     private GuiGraphicsExtractor spatialGUI$extractScreenIntoIsolatedState(GuiGraphicsExtractor graphics) {
         var renderer = SpatialGUIClient.renderer();
 
-        if (renderer != null && SpatialGUIClient.isEnabled() && renderer.shouldCapture()) {
+        if (renderer != null && renderer.shouldCapture()) {
             SpatialGUIRenderer.skipWindowOverride = false;
             SpatialGUIRenderer.isExtractingScreen = true;
             SpatialGUIRenderer.cursorTarget = graphics;
@@ -457,7 +457,7 @@ public abstract class GameRendererMixin {
     ))
     private void spatialGUI$afterScreenExtraction(CallbackInfo ci) {
         var renderer = SpatialGUIClient.renderer();
-        if (renderer != null && ConfigManager.config().enabled && renderer.shouldCapture()) {
+        if (renderer != null && renderer.shouldCapture()) {
             SpatialGUIRenderer.isExtractingScreen = false;
             SpatialGUIRenderer.skipWindowOverride = true;
         }
@@ -474,11 +474,7 @@ public abstract class GameRendererMixin {
         }
     }
 
-    //? if <26.3 {
     @Inject(method = "renderItemInHand", at = @At("HEAD"), cancellable = true)
-            //?} else {
-    /*@Inject(method = "render3dHud", at = @At("HEAD"), cancellable = true)
-     *///?}
     private void spatialGUI$hideHand(CallbackInfo ci) {
         var renderer = SpatialGUIClient.renderer();
         if (this.spatialGUI$isRedrawingHand || renderer == null || !SpatialGUIClient.isEnabled()) {
@@ -519,7 +515,7 @@ public abstract class GameRendererMixin {
 
     @Unique
     private boolean spatialGUI$isCapturing(SpatialGUIRenderer renderer) {
-        return renderer != null && renderer.shouldCapture() && SpatialGUIClient.isEnabled();
+        return renderer != null && renderer.shouldCapture();
     }
 
     @WrapOperation(method = {"render", "renderLevel", "renderItemInHand"}, at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/CommandEncoder;clearDepthTexture(Lcom/mojang/blaze3d/textures/GpuTexture;D)V"), require = 0)
@@ -682,7 +678,7 @@ public abstract class GameRendererMixin {
     ), index = 0)
     private GuiGraphicsExtractor spatialGUI$extractScreenIntoIsolatedState(GuiGraphicsExtractor graphics) {
         var renderer = SpatialGUIClient.renderer();
-        if (renderer != null && SpatialGUIClient.isEnabled() && renderer.shouldCapture()) {
+        if (renderer != null && renderer.shouldCapture()) {
             SpatialGUIRenderer.skipWindowOverride = false;
             SpatialGUIRenderer.isExtractingScreen = true;
             SpatialGUIRenderer.cursorTarget = graphics;
@@ -698,7 +694,7 @@ public abstract class GameRendererMixin {
     ))
     private void spatialGUI$afterScreenExtraction(CallbackInfo ci) {
         var renderer = SpatialGUIClient.renderer();
-        if (renderer != null && ConfigManager.config().enabled && renderer.shouldCapture()) {
+        if (renderer != null && renderer.shouldCapture()) {
             SpatialGUIRenderer.isExtractingScreen = false;
             SpatialGUIRenderer.skipWindowOverride = true;
         }
@@ -779,7 +775,7 @@ public class GameRendererMixin {
 
     @Unique
     private boolean spatialGUI$isCapturing(SpatialGUIRenderer renderer) {
-        return renderer != null && renderer.shouldCapture() && SpatialGUIClient.isEnabled();
+        return renderer != null && renderer.shouldCapture();
     }
 
     @ModifyReturnValue(method = "getFov", at = @At("RETURN"))

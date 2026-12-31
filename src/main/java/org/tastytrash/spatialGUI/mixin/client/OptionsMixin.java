@@ -25,7 +25,7 @@ public abstract class OptionsMixin {
         if (!Minecraft.getInstance().isSameThread()) return;
         var renderer = SpatialGUIClient.renderer();
         if (renderer == null) return;
-        if (renderer.shouldCapture() && SpatialGUIClient.isEnabled()) {
+        if (renderer.shouldCapture()) {
             SpatialGUIClient.setWasThirdPersonCamera(this.cameraType != CameraType.FIRST_PERSON);
             SpatialGUIClient.setOriginalCameraType(this.cameraType);
             Screen hooked = renderer.getHookedScreen();

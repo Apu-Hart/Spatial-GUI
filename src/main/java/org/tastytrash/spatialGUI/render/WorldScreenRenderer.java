@@ -8,6 +8,8 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
@@ -72,6 +74,11 @@ import net.minecraft.client.renderer.GameRenderer;
 import org.lwjgl.opengl.GL11;
 *///?}
 import org.tastytrash.spatialGUI.client.SpatialGUIClient;
+//? if >1.21.1 {
+import org.tastytrash.spatialGUI.mixin.accessor.RecipeBookScreenAccessor;
+//?} else {
+/*import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
+*///?}
 import org.tastytrash.spatialGUI.util.AnimationUtil;
 import org.tastytrash.spatialGUI.util.CameraUtil;
 import org.tastytrash.spatialGUI.util.RenderUtil;
@@ -81,16 +88,16 @@ public class WorldScreenRenderer {
     private static final PoseStack WORLD_POSE_STACK = new PoseStack();
     //? if >1.21.1 {
     //? if 1.21.11 {
-    /*private static final RenderPipeline SCREEN_PIPELINE = RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET).withLocation("pipeline/spatial_gui_screen").withDepthWrite(false).build();
+    /*private static final RenderPipeline SCREEN_PIPELINE = RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET).withLocation("pipeline/spatial_gui_screen").withBlend(com.mojang.blaze3d.pipeline.BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA).withDepthWrite(false).build();
     private static final RenderPipeline OVERLAY_PIPELINE = RenderPipeline.builder(RenderPipelines.GUI_SNIPPET).withLocation("pipeline/spatial_gui_overlay").withDepthWrite(false).build();
     *///?} else if 26.1.2 {
-    private static final RenderPipeline SCREEN_PIPELINE = RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET).withLocation("pipeline/spatial_gui_screen").withDepthStencilState(java.util.Optional.empty()).build();
+    private static final RenderPipeline SCREEN_PIPELINE = RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET).withLocation("pipeline/spatial_gui_screen").withColorTargetState(new com.mojang.blaze3d.pipeline.ColorTargetState(com.mojang.blaze3d.pipeline.BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA)).withDepthStencilState(java.util.Optional.empty()).build();
     private static final RenderPipeline OVERLAY_PIPELINE = RenderPipeline.builder(RenderPipelines.GUI_SNIPPET).withLocation("pipeline/spatial_gui_overlay").withDepthStencilState(java.util.Optional.empty()).build();
     //?} else if < 26.4 {
-    /*private static final RenderPipeline SCREEN_PIPELINE = RenderPipelines.GUI_TEXTURED;
+    /*private static final RenderPipeline SCREEN_PIPELINE = RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA;
     private static final RenderPipeline OVERLAY_PIPELINE = RenderPipelines.GUI;
     *///?} else {
-    /*private static final RenderPipeline SCREEN_PIPELINE = RenderPipelines.gui(new RenderPipelines.GuiParameters(GuiRenderPipelineVariant.TEXTURED));
+    /*private static final RenderPipeline SCREEN_PIPELINE = RenderPipelines.gui(new RenderPipelines.GuiParameters(GuiRenderPipelineVariant.TEXTURED_PREMULTIPLIED_ALPHA));
     private static final RenderPipeline OVERLAY_PIPELINE = RenderPipelines.gui(new RenderPipelines.GuiParameters(GuiRenderPipelineVariant.DEFAULT));
     *///?}
     private static final org.joml.Vector3f ZERO_VECTOR = new org.joml.Vector3f();
@@ -227,7 +234,8 @@ public class WorldScreenRenderer {
 
     private void addScreenQuadMesh(VertexConsumer buffer, Matrix4f pose, float aspect, boolean isFirstPerson) {
         var config = ConfigManager.config();
-        int lightingTint = computeLightingTint();
+        // the texture already has its opacity multiplied in
+        int lightingTint = computeLightingTint() * config.screenAlpha / 255;
         float arcRadians = arcRadians(isFirstPerson);
         boolean curved = arcRadians != 0f;
 
@@ -463,7 +471,19 @@ public class WorldScreenRenderer {
         this.screenOpenTimeMs = time;
     }
 
-    public void setRecipeBookOpen(boolean open) {
+    //? if >1.21.1 {
+    public static RecipeBookComponent<?> recipeBook(Screen screen) {
+        return screen instanceof RecipeBookScreenAccessor book ? book.spatialGUI$getRecipeBook() : null;
+    }
+    //?} else {
+    /*public static RecipeBookComponent recipeBook(Screen screen) {
+        return screen instanceof RecipeUpdateListener book ? book.getRecipeBookComponent() : null;
+    }
+    *///?}
+
+    private void updateRecipeBook() {
+        var book = recipeBook(SpatialGUIClient.renderer().getHookedScreen());
+        boolean open = book != null && book.isVisible();
         if (isRecipeBookOpen && !open) {
             recipeBookCloseDelay = -2;
         }
@@ -525,6 +545,7 @@ public class WorldScreenRenderer {
         matrices.pushPose();
 
         boolean isFirstPerson = isFirstPersonNow();
+        if (!closing) updateRecipeBook();
         shape = computeShape(matrices, isFirstPerson);
         recipeBookCloseDelay = isRecipeBookOpen ? -2 : Math.min(0, recipeBookCloseDelay + 1);
 
@@ -642,15 +663,11 @@ public class WorldScreenRenderer {
 
     //? if >1.21.1 {
     private GpuBufferSlice screenOpacity() {
-        return passAlpha == 1f ? writeTransforms(getFadeAlpha()) : writeTransforms(1f, passAlpha);
+        return writeTransforms(passAlpha == 1f ? getFadeAlpha() : passAlpha);
     }
 
-    private GpuBufferSlice  writeTransforms(float modulate) {
-        return writeTransforms(modulate, modulate);
-    }
-
-    private GpuBufferSlice writeTransforms(float color, float alpha) {
-        COLOR_MODULATOR.set(color, color, color, alpha);
+    private GpuBufferSlice writeTransforms(float modulate) {
+        COLOR_MODULATOR.set(modulate);
         return RenderSystem.getDynamicUniforms().writeTransform(
                 IDENTITY_MATRIX,
                 COLOR_MODULATOR,
@@ -841,8 +858,7 @@ public class WorldScreenRenderer {
     ^///?} else {
     private void drawScreenMesh(BufferBuilder.RenderedBuffer mesh, int textureId) {
     //?}
-        float color = passAlpha == 1f ? getFadeAlpha() : 1f;
-        float alpha = passAlpha == 1f ? color : passAlpha;
+        float opacity = passAlpha == 1f ? getFadeAlpha() : passAlpha;
         int filter = ConfigManager.config().useLinearFiltering ? GL11.GL_LINEAR : GL11.GL_NEAREST;
 
         Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
@@ -851,9 +867,9 @@ public class WorldScreenRenderer {
         RenderSystem.setShaderTexture(0, textureId);
         screenTexture.getTarget().setFilterMode(filter);
 
-        RenderSystem.setShaderColor(color, color, color, alpha);
+        RenderSystem.setShaderColor(opacity, opacity, opacity, opacity);
         RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
+        RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         RenderSystem.disableCull();
         RenderSystem.enableDepthTest();
         RenderSystem.depthFunc(GL11.GL_ALWAYS);
@@ -862,6 +878,7 @@ public class WorldScreenRenderer {
         try {
             BufferUploader.drawWithShader(mesh);
         } finally {
+            RenderSystem.defaultBlendFunc();
             RenderSystem.depthMask(true);
             RenderSystem.depthFunc(GL11.GL_LEQUAL);
             RenderSystem.enableCull();

@@ -51,7 +51,7 @@ public class WindowMixin {
 
     @Unique
     private static boolean shouldOverride() {
-        if (!SpatialGUIClient.isEnabled()) return false;
+        if (!SpatialGUIClient.isEnabled() || !ConfigManager.config().overrideGuiScale) return false;
         if (GuiScaleUtil.pendingScreen != null || GuiScaleUtil.pendingOverride) return true;
         if (SpatialGUIRenderer.skipWindowOverride && !EssentialCompat.isEssentialCaller()) return false;
         Minecraft mc = Minecraft.getInstance();

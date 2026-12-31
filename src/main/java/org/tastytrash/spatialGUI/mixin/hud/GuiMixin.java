@@ -3,7 +3,6 @@ package org.tastytrash.spatialGUI.mixin.hud;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.gui.Gui;
 import org.spongepowered.asm.mixin.Mixin;
-import org.tastytrash.spatialGUI.config.ConfigManager;
 import org.tastytrash.spatialGUI.util.GuiScaleUtil;
 
 //? if >=1.21.11 {
@@ -56,7 +55,7 @@ public class GuiMixin {
     ), index = 0)
     private GuiGraphicsExtractor spatialGUI$extractScreenIntoIsolatedState(GuiGraphicsExtractor graphics) {
         var renderer = SpatialGUIClient.renderer();
-        if (renderer != null && SpatialGUIClient.isEnabled() && renderer.shouldCapture()) {
+        if (renderer != null && renderer.shouldCapture()) {
             SpatialGUIRenderer.skipWindowOverride = false;
             SpatialGUIRenderer.isExtractingScreen = true;
             SpatialGUIRenderer.cursorTarget = graphics;
@@ -76,7 +75,7 @@ public class GuiMixin {
     ))
     private void spatialGUI$afterScreenExtraction(CallbackInfo ci) {
         var renderer = SpatialGUIClient.renderer();
-        if (renderer != null && ConfigManager.config().enabled && renderer.shouldCapture()) {
+        if (renderer != null && renderer.shouldCapture()) {
             SpatialGUIRenderer.isExtractingScreen = false;
             SpatialGUIRenderer.skipWindowOverride = true;
         }

@@ -428,7 +428,7 @@ public class SpatialGUIRenderer {
 
     /** @return true while the hooked screen is the open screen and renders in the world. */
     public boolean shouldCapture() {
-        boolean hooked = SpatialGUIClient.shouldHookScreen(hookedScreen) && hookedScreen == currentScreen();
+        boolean hooked = SpatialGUIClient.isEnabled() && SpatialGUIClient.shouldHookScreen(hookedScreen) && hookedScreen == currentScreen();
         if (!hooked) {
             wasCapturing = false;
             cameraStartPos = null;
