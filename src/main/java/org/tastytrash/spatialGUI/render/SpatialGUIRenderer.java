@@ -173,8 +173,12 @@ public class SpatialGUIRenderer {
         }
 
         boolean isFirstPerson = SpatialGUIClient.shouldUseFirstPersonMode(hookedScreen);
+        boolean viewChanged = isFirstPerson != SpatialGUIClient.getEffectiveFirstPersonMode();
         SpatialGUIClient.setEffectiveFirstPersonMode(isFirstPerson);
         MouseHandlerUtil.resetMouseState();
+        if (!swapping || viewChanged) {
+            CameraUtil.initCameraTarget(isFirstPerson);
+        }
         if (!isFirstPerson) {
             screenTexture.prepareTarget();
         }
@@ -540,6 +544,30 @@ public class SpatialGUIRenderer {
         mappedY *= (double) client.getWindow().getScreenHeight() / client.getWindow().getGuiScaledHeight();
 
         return new Vector2d(mappedX, mappedY);
+    }
+
+    public Vector2d getSettledMousePosition() {
+        if (!shouldCapture() || MouseHandlerUtil.usesRawMouse(hookedScreen)) {
+            return null;
+        }
+        double sourceX = MouseHandlerUtil.getSourceX();
+        double sourceY = MouseHandlerUtil.getSourceY();
+        boolean flatMouse = ControlifyCompat.isVirtualMouseActive() && !isCrosshairModeActive();
+        if (flatMouse) {
+            MouseHandlerUtil.setFlatPosition(sourceX, sourceY);
+        }
+        double x = MouseHandlerUtil.getLastPos(true, Double.NaN);
+        if (flatMouse || (!Double.isNaN(x) && !isStillMoving())) {
+            return new Vector2d(x, MouseHandlerUtil.getLastPos(false));
+        }
+        Vector2d mouse = RenderUtil.getSettledScreenPosition(sourceX, sourceY, worldScreen.getSettledShape());
+        return mouse == null ? null : mouse.div(ConfigManager.config().getEffectiveGuiScale());
+    }
+
+    private boolean isStillMoving() {
+        return worldScreen.isOpening()
+                || SpatialGUIClient.getScreenAnchorDelta().lengthSqr() > 1.0E-6
+                || (ConfigManager.config().overrideFov && fovProgress < 1f);
     }
 
     public boolean isMouseOverScreen() {

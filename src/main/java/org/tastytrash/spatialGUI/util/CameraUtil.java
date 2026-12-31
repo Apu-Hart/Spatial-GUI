@@ -8,8 +8,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector2f;
 import org.tastytrash.spatialGUI.client.SpatialGUIClient;
 import org.tastytrash.spatialGUI.mixin.accessor.CameraAccessor;
+import org.tastytrash.spatialGUI.mixin.accessor.MouseHandlerAccessor;
+import org.tastytrash.spatialGUI.render.SpatialGUIRenderer;
 
 public class CameraUtil {
     private CameraUtil() {}
@@ -19,6 +22,31 @@ public class CameraUtil {
         float orbit = (float) ConfigManager.config().cameraOrbitYaw;
         if (ConfigManager.config().thirdPersonFrontSpecialCase && SpatialGUIClient.getOriginalCameraType() == net.minecraft.client.CameraType.THIRD_PERSON_FRONT) orbit += 180f;
         return orbit;
+    }
+
+    public static Vector2f parallaxOffset(boolean isFirstPerson) {
+        var config = ConfigManager.config();
+        if (isFirstPerson ? config.disableFirstPersonParallax : config.disableThirdPersonParallax) return new Vector2f();
+
+        var mouse = (MouseHandlerAccessor) Minecraft.getInstance().mouseHandler;
+        float x = MouseHandlerUtil.normalizedX(MouseHandlerUtil.getPhysicalX(mouse.getRawXpos()));
+        float y = MouseHandlerUtil.normalizedY(MouseHandlerUtil.getPhysicalY(mouse.getRawYpos()));
+        return new Vector2f(
+                x * 90f * (float) (isFirstPerson ? config.firstPersonMouseSensitivityYaw : config.thirdPersonMouseSensitivityYaw),
+                y * 180f * (float) (isFirstPerson ? config.firstPersonMouseSensitivityPitch : config.thirdPersonMouseSensitivityPitch));
+    }
+
+    public static void initCameraTarget(boolean isFirstPerson) {
+        var renderer = SpatialGUIClient.renderer();
+        float yaw = renderer.anchoredYaw() + orbitYaw(isFirstPerson);
+        if (SpatialGUIRenderer.isCrosshairModeActive()) {
+            SpatialGUIClient.setCameraTarget(yaw, renderer.anchoredPitch());
+            return;
+        }
+        float pitchClamp = (float) ConfigManager.config().firstPersonPitchClamp;
+        float pitch = isFirstPerson ? Mth.clamp(pitch(), -pitchClamp, pitchClamp) : (float) ConfigManager.config().cameraTargetPitch;
+        Vector2f offset = parallaxOffset(isFirstPerson);
+        SpatialGUIClient.setCameraTarget(yaw + offset.x, pitch + offset.y);
     }
 
     public static void checkBlockCollision(Entity entity) {

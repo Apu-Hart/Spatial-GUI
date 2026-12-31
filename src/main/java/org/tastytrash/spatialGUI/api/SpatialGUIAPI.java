@@ -2,6 +2,7 @@ package org.tastytrash.spatialGUI.api;
 
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector2d;
 import org.tastytrash.spatialGUI.client.SpatialGUIClient;
 import org.tastytrash.spatialGUI.render.SpatialGUIRenderer;
 import org.tastytrash.spatialGUI.util.MouseHandlerUtil;
@@ -51,6 +52,12 @@ public final class SpatialGUIAPI {
      * @return {@code true} if the mouse is over the 3D screen */
     public static boolean isMouseOverScreen() {
         return renderer() != null && renderer().isMouseOverScreen();
+    }
+
+    /** Gets where the mouse will be on the 3D screen once it has finished opening.
+     * @return the position in GUI pixels, or null if there is no 3D screen */
+    public static Vector2d getSettledMousePosition() {
+        return renderer() != null ? renderer().getSettledMousePosition() : null;
     }
 
     /** Checks if a screen is currently opening.

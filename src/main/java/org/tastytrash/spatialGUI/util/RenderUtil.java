@@ -1,6 +1,7 @@
 package org.tastytrash.spatialGUI.util;
 
 import org.joml.*;
+import org.tastytrash.spatialGUI.client.SpatialGUIClient;
 import org.tastytrash.spatialGUI.compat.AeroCamSyncCompat;
 import org.tastytrash.spatialGUI.compat.ModLoaded;
 import org.tastytrash.spatialGUI.config.ConfigManager;
@@ -92,13 +93,13 @@ public final class RenderUtil {
 
     public record ScreenTransformConfig(float distance, float sideOffset, float heightOffset, float yawOffset, float pitchOffset, float scale) { }
 
-    private static float calculateFovScaleMultiplier(boolean autoScaleByFov) {
+    private static float calculateFovScaleMultiplier(boolean autoScaleByFov, boolean settled) {
         if (!autoScaleByFov) return 1.0f;
 
         //? if >=26.1.2 {
-        float currentFov = cameraFov();
+        float currentFov = settled ? settledFov() : cameraFov();
         //?} else {
-        /*float currentFov = ConfigManager.config().overrideFov ? ConfigManager.config().getEffectiveTargetFov() : cameraFov();
+        /*float currentFov = settledFov();
         *///?}
         float baselineFov = (float) ConfigManager.config().autoScaleBaselineFov;
         float power = (float) ConfigManager.config().autoScaleScreenPower;
@@ -107,8 +108,8 @@ public final class RenderUtil {
         return (float) Math.pow(ratio, power);
     }
 
-    public static ScreenTransformConfig getScreenTransformConfig(boolean isFirstPerson) {
-        float fovMultiplier = calculateFovScaleMultiplier(ConfigManager.config().autoScaleByFov);
+    public static ScreenTransformConfig getScreenTransformConfig(boolean isFirstPerson, boolean settled) {
+        float fovMultiplier = calculateFovScaleMultiplier(ConfigManager.config().autoScaleByFov, settled);
 
         if (isFirstPerson) {
             return new ScreenTransformConfig(
@@ -163,16 +164,20 @@ public final class RenderUtil {
         *///?}
     }
 
-    private static Vector3d cameraRay(double mouseX, double mouseY) {
+    private static float settledFov() {
+        return ConfigManager.config().overrideFov ? ConfigManager.config().getEffectiveTargetFov() : cameraFov();
+    }
+
+    private static Vector3d cameraRay(double mouseX, double mouseY, float yaw, float pitch, float fov) {
         var window = Minecraft.getInstance().getWindow();
-        double tan = Math.tan(Math.toRadians(cameraFov() / 2.0));
+        double tan = Math.tan(Math.toRadians(fov / 2.0));
         double aspect = (double) window.getScreenWidth() / window.getScreenHeight();
         Vector3d ray = new Vector3d(
                 (mouseX / window.getScreenWidth() * 2.0 - 1.0) * tan * aspect,
                 (1.0 - mouseY / window.getScreenHeight() * 2.0) * tan,
                 -1.0)
-                .rotateX(Math.toRadians(-CameraUtil.pitch()))
-                .rotateY(Math.toRadians(180.0 - CameraUtil.yaw()))
+                .rotateX(Math.toRadians(-pitch))
+                .rotateY(Math.toRadians(180.0 - yaw))
                 .normalize();
         //? if aerocamsync {
         /*float[] tilted = {(float) ray.x, (float) ray.y, (float) ray.z};
@@ -183,9 +188,13 @@ public final class RenderUtil {
     }
 
     public static Vector2f getScreenUv(double mouseX, double mouseY, ScreenShape shape) {
+        return getScreenUv(cameraRay(mouseX, mouseY, CameraUtil.yaw(), CameraUtil.pitch(), cameraFov()), shape);
+    }
+
+    private static Vector2f getScreenUv(Vector3d cameraRay, ScreenShape shape) {
         Matrix4d inverse = new Matrix4d(shape.pose()).invert();
         Vector3d pos = inverse.transformPosition(new Vector3d());
-        Vector3d ray = inverse.transformDirection(cameraRay(mouseX, mouseY));
+        Vector3d ray = inverse.transformDirection(cameraRay);
         double arc = shape.arc();
         double radius = shape.aspect() / arc;
 
@@ -208,7 +217,15 @@ public final class RenderUtil {
     }
 
     public static Vector2d getScreenPosition(double mouseX, double mouseY, ScreenShape shape) {
-        Vector2f uv = getScreenUv(mouseX, mouseY, shape);
+        return toScreenPosition(getScreenUv(mouseX, mouseY, shape));
+    }
+
+    public static Vector2d getSettledScreenPosition(double mouseX, double mouseY, ScreenShape settledShape) {
+        Vector3d ray = cameraRay(mouseX, mouseY, SpatialGUIClient.getCameraTargetYaw(), SpatialGUIClient.getCameraTargetPitch(), settledFov());
+        return toScreenPosition(getScreenUv(ray, settledShape));
+    }
+
+    private static Vector2d toScreenPosition(Vector2f uv) {
         if (uv == null) return null;
         var window = Minecraft.getInstance().getWindow();
         return new Vector2d(Mth.clamp(uv.x, 0.0f, 1.0f) * window.getWidth(), (1.0 - Mth.clamp(uv.y, 0.0f, 1.0f)) * window.getHeight());

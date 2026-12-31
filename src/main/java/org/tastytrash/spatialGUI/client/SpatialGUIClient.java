@@ -64,6 +64,8 @@ public class SpatialGUIClient {
     private static boolean capturingPanorama = false;
     private static Vec3 cameraPosition;
     private static Vec3 screenAnchorDelta = Vec3.ZERO;
+    private static float cameraTargetYaw;
+    private static float cameraTargetPitch;
     private static boolean wasClosing = false;
     private static boolean inShouldHookScreen = false;
 
@@ -334,5 +336,18 @@ public class SpatialGUIClient {
 
     public static void setScreenAnchorDelta(Vec3 delta) {
         screenAnchorDelta = delta;
+    }
+
+    public static float getCameraTargetYaw() {
+        return cameraTargetYaw;
+    }
+
+    public static float getCameraTargetPitch() {
+        return cameraTargetPitch;
+    }
+
+    public static void setCameraTarget(float yaw, float pitch) {
+        cameraTargetYaw = yaw;
+        cameraTargetPitch = pitch;
     }
  }

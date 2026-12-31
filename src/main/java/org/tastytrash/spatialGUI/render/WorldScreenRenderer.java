@@ -169,12 +169,16 @@ public class WorldScreenRenderer {
     public void updateShape() {
         if (Minecraft.getInstance().player == null) return;
         boolean isFirstPerson = SpatialGUIClient.getEffectiveFirstPersonMode();
-        shape = computeShape(null, isFirstPerson);
+        shape = computeShape(null, isFirstPerson, false);
+    }
+
+    public ScreenShape getSettledShape() {
+        return computeShape(null, SpatialGUIClient.getEffectiveFirstPersonMode(), true);
     }
 
     /** Builds the screen's world pose and stores it in the shared pose stack, and applies it to the given matrices.
      * @return the screen's shape in the world */
-    private ScreenShape computeShape(PoseStack matrices, boolean isFirstPerson) {
+    private ScreenShape computeShape(PoseStack matrices, boolean isFirstPerson, boolean settled) {
         var renderer = SpatialGUIClient.renderer();
         float yaw = closing ? closeYaw : renderer.anchoredYaw() + CameraUtil.orbitYaw(isFirstPerson);
         float pitch = isFirstPerson ? (closing ? closePitch : renderer.anchoredPitch()) : 0;
@@ -183,15 +187,16 @@ public class WorldScreenRenderer {
         float yawRadians = (float) Math.toRadians(yaw);
         float pitchRadians = (float) Math.toRadians(pitch);
 
-        RenderUtil.ScreenTransformConfig config = RenderUtil.getScreenTransformConfig(isFirstPerson);
+        RenderUtil.ScreenTransformConfig config = RenderUtil.getScreenTransformConfig(isFirstPerson, settled);
 
         double lookX = -Math.sin(yawRadians) * Math.cos(pitchRadians);
         double lookY = -Math.sin(pitchRadians);
         double lookZ = Math.cos(yawRadians) * Math.cos(pitchRadians);
 
-        float scale = AnimationUtil.scaleForElapsed(config.scale(), getAnimationElapsedMs(), isRecipeBookOpen, recipeBookCloseDelay);
+        long elapsedMs = settled ? Long.MAX_VALUE : getAnimationElapsedMs();
+        float scale = AnimationUtil.scaleForElapsed(config.scale(), elapsedMs, isRecipeBookOpen, recipeBookCloseDelay);
 
-        Vec3 anchor = SpatialGUIClient.getScreenAnchorDelta();
+        Vec3 anchor = settled ? Vec3.ZERO : SpatialGUIClient.getScreenAnchorDelta();
 
         if (matrices != null) {
             matrices.translate(anchor.x, anchor.y, anchor.z);
@@ -208,6 +213,10 @@ public class WorldScreenRenderer {
         float aspect = target != null && target.height > 0
                 ? (float) target.width / (float) target.height
                 : 1.0f;
+        if (settled) {
+            var window = Minecraft.getInstance().getWindow();
+            aspect = (float) window.getWidth() / window.getHeight();
+        }
         return new ScreenShape(new Matrix4f(WORLD_POSE_STACK.last().pose()), aspect, scale, arcRadians(isFirstPerson));
     }
 
@@ -546,7 +555,7 @@ public class WorldScreenRenderer {
 
         boolean isFirstPerson = isFirstPersonNow();
         if (!closing) updateRecipeBook();
-        shape = computeShape(matrices, isFirstPerson);
+        shape = computeShape(matrices, isFirstPerson, false);
         recipeBookCloseDelay = isRecipeBookOpen ? -2 : Math.min(0, recipeBookCloseDelay + 1);
 
         Matrix4f pose = matrices.last().pose();

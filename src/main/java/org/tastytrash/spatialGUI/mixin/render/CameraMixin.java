@@ -10,6 +10,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
+import org.joml.Vector2f;
 import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -20,7 +21,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.tastytrash.spatialGUI.compat.InvMoveCompat;
 import org.tastytrash.spatialGUI.editor.EditorMode;
-import org.tastytrash.spatialGUI.mixin.accessor.MouseHandlerAccessor;
 import org.tastytrash.spatialGUI.render.SpatialGUIRenderer;
 import org.tastytrash.spatialGUI.client.SpatialGUIClient;
 import org.tastytrash.spatialGUI.util.AnimationUtil;
@@ -48,7 +48,6 @@ public abstract class CameraMixin {
     @Unique private static float startXRot;
     @Unique private static long transitionStartTime, TRANSITION_DURATION_MS = 1;
     @Unique private static boolean wasCapturing, isTransitioning;
-    @Unique private static final float MAX_YAW_OFFSET = 90f;
     @Unique private static float smoothedCameraYaw, smoothedCameraPitch;
     @Unique private static float baseXRot;
 
@@ -148,6 +147,8 @@ public abstract class CameraMixin {
             this.applyCameraUpdate(newTargetPos, newTargetYRot, newTargetXRot, isFirstPerson);
             if (isFirstPerson) renderer.recordBaseCameraRotation(newTargetYRot, newTargetXRot);
             SpatialGUIClient.setScreenAnchorDelta(newTargetPos.subtract(position));
+            Vector2f parallaxLeft = crosshairActive ? new Vector2f() : CameraUtil.parallaxOffset(isFirstPerson).sub(parallaxYawOffset, parallaxPitchOffset);
+            SpatialGUIClient.setCameraTarget(newTargetYRot + parallaxLeft.x, newTargetXRot + parallaxLeft.y);
             lastOffset = position.subtract(MathUtil.lerpEntityPosition(this.entity, partialTicks));
             lastYRot = yRot;
             lastXRot = xRot;
@@ -200,13 +201,6 @@ public abstract class CameraMixin {
             sideOffset = -sideOffset;
         }
 
-        var acc = (MouseHandlerAccessor) client.mouseHandler;
-        double rawMouseX = MouseHandlerUtil.getPhysicalX(acc.getRawXpos());
-        double rawMouseY = MouseHandlerUtil.getPhysicalY(acc.getRawYpos());
-
-        float normX = MouseHandlerUtil.normalizedX(rawMouseX);
-        float normY = MouseHandlerUtil.normalizedY(rawMouseY);
-
         if (isFirstPerson) {
             float maxPitch = 90;
             float entityXRot = spatialGUI$basePitch();
@@ -239,14 +233,8 @@ public abstract class CameraMixin {
                     smoothedCameraYaw = freeLookYaw;
                     smoothedCameraPitch = entityXRot + freeLookPitch;
                 }
-            } else if (ConfigManager.config().disableFirstPersonParallax) {
-                this.smoothParallaxOffsets(0f, 0f);
-                smoothedCameraYaw = parallaxYawOffset;
-                smoothedCameraPitch = baseXRot + parallaxPitchOffset;
             } else {
-                this.smoothParallaxOffsets(
-                        normX * MAX_YAW_OFFSET * (float) ConfigManager.config().firstPersonMouseSensitivityYaw,
-                        normY * 180f * (float) ConfigManager.config().firstPersonMouseSensitivityPitch);
+                this.smoothParallaxOffsets(CameraUtil.parallaxOffset(true));
                 smoothedCameraYaw = parallaxYawOffset;
                 smoothedCameraPitch = baseXRot + parallaxPitchOffset;
             }
@@ -256,13 +244,7 @@ public abstract class CameraMixin {
             pitch = smoothedCameraPitch;
             positionYaw = yaw;
         } else {
-            if (ConfigManager.config().disableThirdPersonParallax) {
-                this.smoothParallaxOffsets(0f, 0f);
-            } else {
-                this.smoothParallaxOffsets(
-                        normX * MAX_YAW_OFFSET * (float) ConfigManager.config().thirdPersonMouseSensitivityYaw,
-                        normY * 180f * (float) ConfigManager.config().thirdPersonMouseSensitivityPitch);
-            }
+            this.smoothParallaxOffsets(CameraUtil.parallaxOffset(false));
             smoothedCameraYaw = parallaxYawOffset;
             smoothedCameraPitch = parallaxPitchOffset;
 
@@ -289,14 +271,14 @@ public abstract class CameraMixin {
     }
 
     @Unique
-    private void smoothParallaxOffsets(float targetYaw, float targetPitch) {
+    private void smoothParallaxOffsets(Vector2f target) {
         long now = System.nanoTime();
         float dt = lastParallaxNanos == 0 ? 0.016f : Math.min((now - lastParallaxNanos) / 1_000_000_000f, 0.1f);
         lastParallaxNanos = now;
-        if (Float.isNaN(targetYaw) || Float.isNaN(targetPitch)) return;
+        if (Float.isNaN(target.x) || Float.isNaN(target.y)) return;
         float alpha = 1f - (float) Math.exp(-dt / (PARALLAX_TAU_MS / 1000f));
-        parallaxYawOffset += (targetYaw - parallaxYawOffset) * alpha;
-        parallaxPitchOffset += (targetPitch - parallaxPitchOffset) * alpha;
+        parallaxYawOffset += (target.x - parallaxYawOffset) * alpha;
+        parallaxPitchOffset += (target.y - parallaxPitchOffset) * alpha;
     }
 
     @Unique
