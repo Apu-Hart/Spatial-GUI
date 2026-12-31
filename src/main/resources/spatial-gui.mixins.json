@@ -19,6 +19,7 @@
     "client.MinecraftMixin",
     "client.OptionsMixin",
     "hud.DebugScreenOverlayMixin",
+    "hud.ForgeGuiMixin",
     "hud.GuiMixin",
     "hud.GuiRendererMixin",
     "hud.HudMixin",

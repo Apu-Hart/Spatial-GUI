@@ -4,6 +4,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.level.BlockGetter;
 import org.tastytrash.spatialGUI.config.ConfigManager;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
@@ -61,6 +63,7 @@ public abstract class CameraMixin {
     @Unique private static Vec3 lastOffset;
     @Unique private static float lastYRot, lastXRot;
     @Unique private static boolean closingCameraActive;
+    @Unique private boolean spatialGUI$cameraUpdated;
 
     @Unique
     private record CameraTransform(Vec3 pos, float yaw, float pitch) {}
@@ -109,7 +112,33 @@ public abstract class CameraMixin {
     /*@Inject(method = "setup", at = @At("TAIL"))
     private void spatialGUI$modifyCamera(BlockGetter level, Entity entity, boolean detached, boolean thirdPersonReverse, float partialTicks, CallbackInfo ci) {
         *///?}
+        spatialGUI$updateCamera(partialTicks);
+    }
+
+    //? if >=26.1.2 {
+    @WrapMethod(method = "alignWithEntity")
+    private void spatialGUI$modifyCanceledCamera(float partialTicks, Operation<Void> original) {
+        spatialGUI$cameraUpdated = false;
+        original.call(partialTicks);
+        //?} else if >1.21.1 {
+    /*@WrapMethod(method = "setup")
+    private void spatialGUI$modifyCanceledCamera(net.minecraft.world.level.Level level, Entity entity, boolean detached, boolean thirdPersonReverse, float partialTicks, Operation<Void> original) {
+        spatialGUI$cameraUpdated = false;
+        original.call(level, entity, detached, thirdPersonReverse, partialTicks);
+    *///?} else {
+    /*@WrapMethod(method = "setup")
+    private void spatialGUI$modifyCanceledCamera(BlockGetter level, Entity entity, boolean detached, boolean thirdPersonReverse, float partialTicks, Operation<Void> original) {
+        spatialGUI$cameraUpdated = false;
+        original.call(level, entity, detached, thirdPersonReverse, partialTicks);
+        *///?}
+        if (!spatialGUI$cameraUpdated) spatialGUI$updateCamera(partialTicks);
+    }
+
+    @Unique
+    private void spatialGUI$updateCamera(float partialTicks) {
+        spatialGUI$cameraUpdated = true;
         var renderer = SpatialGUIClient.renderer();
+        renderer.setWorldCameraYaw(yRot);
         boolean isCapturing = renderer.shouldCapture();
 
         if (isCapturing && this.entity != null && SpatialGUIClient.isEnabled() && Minecraft.getInstance().level != null && this.entity.level() != null) {

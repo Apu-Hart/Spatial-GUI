@@ -163,6 +163,11 @@ public class SpatialGUIClient {
         return editorOpen || ConfigManager.config().hideHotbar;
     }
 
+    public static boolean shouldHideChat() {
+        return SpatialGUIAPI.isActive() && ConfigManager.config().hideChat
+                && !(SpatialGUIAPI.getCurrentScreen() instanceof net.minecraft.client.gui.screens.ChatScreen);
+    }
+
     public static boolean shouldHideCrosshair() {
         return SpatialGUIAPI.isFirstPersonMode()
                 && (!ConfigManager.config().useCrosshairForFirstPerson || EditorMode.mouseFree());

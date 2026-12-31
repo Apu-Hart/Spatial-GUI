@@ -9,13 +9,17 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.tastytrash.spatialGUI.api.SpatialGUIAPI;
 import org.tastytrash.spatialGUI.client.SpatialGUIClient;
 import org.tastytrash.spatialGUI.render.SpatialGUIRenderer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 //? if >1.20.1 {
 import net.minecraft.client.DeltaTracker;
 
-//?}
+//?} else if fabric {
+/*import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import net.minecraft.client.gui.components.ChatComponent;
+*///?}
 
 //? if >=26.2 {
 /*@Mixin(net.minecraft.client.gui.Hud.class)
@@ -113,6 +117,36 @@ public abstract class HudMixin {
             ci.cancel();
         }
     }
+
+    //? if >1.20.1 {
+    //? if >=26.1.2 {
+    @Inject(method = "extractTitle", at = @At("HEAD"), cancellable = true)
+    //?} else {
+    /*@Inject(method = "renderTitle", at = @At("HEAD"), cancellable = true)
+     *///?}
+    private void spatialGUI$hideTitle(CallbackInfo ci) {
+        if (SpatialGUIAPI.isActive()) ci.cancel();
+    }
+
+    //? if >=26.1.2 {
+    @Inject(method = "extractChat", at = @At("HEAD"), cancellable = true)
+    //?} else {
+    /*@Inject(method = "renderChat", at = @At("HEAD"), cancellable = true)
+     *///?}
+    private void spatialGUI$hideChat(CallbackInfo ci) {
+        if (SpatialGUIClient.shouldHideChat()) ci.cancel();
+    }
+    //?} else if fabric {
+    /*@ModifyExpressionValue(method = "render", at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/Gui;titleTime:I", ordinal = 0))
+    private int spatialGUI$hideTitle(int original) {
+        return SpatialGUIAPI.isActive() ? 0 : original;
+    }
+
+    @WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;render(Lnet/minecraft/client/gui/GuiGraphics;III)V"))
+    private boolean spatialGUI$hideChat(ChatComponent chat, GuiGraphicsExtractor graphics, int tickCount, int mouseX, int mouseY) {
+        return !SpatialGUIClient.shouldHideChat();
+    }
+    *///?}
 
     //? if (neoforge && (1.21.11 || >=26.1.2)) || 1.21.1 {
     /*//? if >=26.1.2 {

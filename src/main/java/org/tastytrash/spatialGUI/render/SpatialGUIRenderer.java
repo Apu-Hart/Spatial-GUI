@@ -3,6 +3,7 @@ package org.tastytrash.spatialGUI.render;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -89,6 +90,7 @@ public class SpatialGUIRenderer {
     private long anchorReleasedFrame = -1;
     private float anchoredYaw;
     private float anchoredPitch;
+    private float worldCameraYaw;
     /** Player rotation saved before snapping to the camera angle on close (first-person only), restored if swapping. */
     private float[] preSnapState;
     private float baseCameraYaw = Float.NaN;
@@ -152,6 +154,7 @@ public class SpatialGUIRenderer {
         }
         preSnapState = null;
 
+        boolean thirdPersonBack = client.options.getCameraType() == CameraType.THIRD_PERSON_BACK;
         skipWindowOverride = false;
         hookedScreen = screen;
         if (swapping) {
@@ -163,7 +166,8 @@ public class SpatialGUIRenderer {
         var player = client.player;
         if (player != null) {
             if (!keepAnchor) {
-                anchoredYaw = player.getYRot();
+                boolean useCameraYaw = thirdPersonBack && client.getCameraEntity() == player && !SpatialGUIClient.shouldUseFirstPersonMode(screen);
+                anchoredYaw = useCameraYaw ? worldCameraYaw : player.getYRot();
                 anchoredPitch = player.getXRot();
             }
             rotationAnchored = true;
@@ -363,6 +367,10 @@ public class SpatialGUIRenderer {
     private void releaseRotationAnchor() {
         rotationAnchored = false;
         anchorReleasedFrame = frameCounter;
+    }
+
+    public void setWorldCameraYaw(float yaw) {
+        worldCameraYaw = yaw;
     }
 
     public void recordBaseCameraRotation(float yaw, float pitch) {

@@ -108,7 +108,7 @@ public class SpatialGUIConfig {
     public boolean mirrorThirdPerson = false;
 
     // hud 
-    @MasterTickBox(value = {"hideHotbar"}, invert = true)
+    @MasterTickBox(value = {"hideHotbar", "hideChat"}, invert = true)
     @SerialEntry
     @AutoGen(category = "general", group = "hud")
     public boolean hideHud = false;
@@ -117,6 +117,11 @@ public class SpatialGUIConfig {
     @AutoGen(category = "general", group = "hud")
     @TickBox
     public boolean hideHotbar = false;
+
+    @SerialEntry
+    @AutoGen(category = "general", group = "hud")
+    @TickBox
+    public boolean hideChat = false;
 
     // guiScale 
     @MasterTickBox(value = {"guiScale"})
